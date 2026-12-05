@@ -14,13 +14,13 @@ import type { Route } from "./+types/home";
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: translations.fr.meta.title },
-    { name: "description", content: translations.fr.meta.description },
+    { title: translations.ar.meta.title },
+    { name: "description", content: translations.ar.meta.description },
   ];
 }
 
 export default function Home() {
-  const [lang, setLang] = useState<Language>("fr");
+  const [lang, setLang] = useState<Language>("ar");
   const [selectedSubject, setSelectedSubject] = useState<string>("general");
   const [prefilledNote, setPrefilledNote] = useState<{
     id: number;

@@ -19,6 +19,7 @@ export interface ProductCategoryItem {
   seasonNote: string;
   image: string;
   imageAlt: string;
+  hidden?: boolean;
 }
 
 export interface TranslationContent {
@@ -376,6 +377,7 @@ export const translations: Record<Language, TranslationContent> = {
           seasonNote: "Circuits courts & paniers locaux",
           image: "/images/hero-orchard.jpg",
           imageAlt: "Cultures maraîchères et terrasses agricoles verdoyantes",
+          hidden: true,
         },
         {
           id: "honey-beekeeping",
@@ -388,6 +390,7 @@ export const translations: Record<Language, TranslationContent> = {
           seasonNote: "Extraction à froid artisanale",
           image: "/images/act-beekeeping.jpg",
           imageAlt: "Ruchers au milieu des fleurs sauvages du Maroc",
+          hidden: true,
         },
         {
           id: "natural-jams",
@@ -412,6 +415,7 @@ export const translations: Record<Language, TranslationContent> = {
           seasonNote: "En phase de conditionnement",
           image: "/images/act-processing.jpg",
           imageAlt: "Figues séchées naturelles sur pierre travertin",
+          hidden: true,
         },
         {
           id: "organic-fertilizers",
@@ -436,6 +440,7 @@ export const translations: Record<Language, TranslationContent> = {
           seasonNote: "Projet de valorisation botanique",
           image: "/images/prod-herbs.jpg",
           imageAlt: "Fleurs de romarin et plantes aromatiques sauvages",
+          hidden: true,
         },
       ],
     },
@@ -832,6 +837,7 @@ export const translations: Record<Language, TranslationContent> = {
           seasonNote: "سلاسل توزيع محلية وقصيرة",
           image: "/images/hero-orchard.jpg",
           imageAlt: "مدرجات زراعية خضراء في المناطق الجبلية",
+          hidden: true,
         },
         {
           id: "honey-beekeeping",
@@ -844,6 +850,7 @@ export const translations: Record<Language, TranslationContent> = {
           seasonNote: "فرز تقليدي على البارد",
           image: "/images/act-beekeeping.jpg",
           imageAlt: "مناحل خشبية في مراعي الأزهار البرية",
+          hidden: true,
         },
         {
           id: "natural-jams",
@@ -868,6 +875,7 @@ export const translations: Record<Language, TranslationContent> = {
           seasonNote: "في مرحلة التجهيز والتعبئة",
           image: "/images/act-processing.jpg",
           imageAlt: "تين مجفف طبيعي فوق حجر الترافرتين",
+          hidden: true,
         },
         {
           id: "organic-fertilizers",
@@ -892,6 +900,7 @@ export const translations: Record<Language, TranslationContent> = {
           seasonNote: "مشروع تثمين النباتات العطرية",
           image: "/images/prod-herbs.jpg",
           imageAlt: "أزهار إكليل الجبل والنباتات العطرية المغربية",
+          hidden: true,
         },
       ],
     },
@@ -1026,7 +1035,7 @@ export const translations: Record<Language, TranslationContent> = {
         "للاستفسار عن منتجاتنا، أو اقتراح شراكة، أو تنظيم زيارة لبساتين التعاونية، يسعدنا استقبال رسالتكم.",
       infoTitle: "بيانات التعاونية",
       locationLabel: "الموقع الترابي",
-      locationValue: "جبال الأطلس والأطلس المتوسط، المغرب",
+      locationValue: "ناوور و جبال الأطلس, المغرب",
       emailLabel: "البريد الإلكتروني",
       emailValue: "contact@naturella.info",
       hoursLabel: "أوقات التواصل",
@@ -1282,6 +1291,7 @@ export const translations: Record<Language, TranslationContent> = {
           seasonNote: "Local short-chain supply",
           image: "/images/hero-orchard.jpg",
           imageAlt: "Green agricultural terraces in Morocco",
+          hidden: true,
         },
         {
           id: "honey-beekeeping",
@@ -1294,6 +1304,7 @@ export const translations: Record<Language, TranslationContent> = {
           seasonNote: "Cold-extracted raw honey",
           image: "/images/act-beekeeping.jpg",
           imageAlt: "Apiary hives in a wildflower meadow",
+          hidden: true,
         },
         {
           id: "natural-jams",
@@ -1318,6 +1329,7 @@ export const translations: Record<Language, TranslationContent> = {
           seasonNote: "Packaging stage in progress",
           image: "/images/act-processing.jpg",
           imageAlt: "Sun-dried figs arranged on warm travertine stone",
+          hidden: true,
         },
         {
           id: "organic-fertilizers",
@@ -1342,6 +1354,7 @@ export const translations: Record<Language, TranslationContent> = {
           seasonNote: "Botanical line under development",
           image: "/images/prod-herbs.jpg",
           imageAlt: "Blossoming rosemary and wild Mediterranean aromatic flora",
+          hidden: true,
         },
       ],
     },
@@ -1481,7 +1494,7 @@ export const translations: Record<Language, TranslationContent> = {
         "Whether you are exploring our seasonal products, proposing a partnership, or planning a cooperative visit, we would love to hear from you.",
       infoTitle: "Cooperative Details",
       locationLabel: "Region",
-      locationValue: "Atlas & Middle Atlas Foothills, Morocco",
+      locationValue: "Naour & Middle Atlas Foothills, Morocco",
       emailLabel: "Email",
       emailValue: "contact@naturella.info",
       hoursLabel: "Hours",

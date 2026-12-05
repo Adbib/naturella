@@ -13,7 +13,9 @@ type FilterMode = "all" | "available" | "upcoming";
 export function ProductsSection({ t, onSelectInquiry }: ProductsSectionProps) {
   const [filter, setFilter] = useState<FilterMode>("all");
 
-  const visibleItems = t.items.filter((item) =>
+  const activeItems = t.items.filter((item) => !item.hidden);
+
+  const visibleItems = activeItems.filter((item) =>
     filter === "all" ? true : item.status === filter
   );
 
@@ -55,17 +57,19 @@ export function ProductsSection({ t, onSelectInquiry }: ProductsSectionProps) {
                 {
                   key: "all",
                   label: t.filterAll,
-                  count: t.items.length,
+                  count: activeItems.length,
                 },
                 {
                   key: "available",
                   label: t.filterAvailable,
-                  count: t.items.filter((i) => i.status === "available").length,
+                  count: activeItems.filter((i) => i.status === "available")
+                    .length,
                 },
                 {
                   key: "upcoming",
                   label: t.filterUpcoming,
-                  count: t.items.filter((i) => i.status === "upcoming").length,
+                  count: activeItems.filter((i) => i.status === "upcoming")
+                    .length,
                 },
               ] as const
             ).map((btn) => {

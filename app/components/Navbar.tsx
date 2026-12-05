@@ -10,8 +10,8 @@ interface NavbarProps {
 }
 
 const LANGUAGES: { code: Language; label: string; nativeTitle: string }[] = [
-  { code: "fr", label: "FR", nativeTitle: "Français" },
   { code: "ar", label: "AR", nativeTitle: "العربية" },
+  { code: "fr", label: "FR", nativeTitle: "Français" },
   { code: "en", label: "EN", nativeTitle: "English" },
 ];
 
@@ -52,11 +52,10 @@ export function Navbar({ lang, onChangeLanguage, t }: NavbarProps) {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-        isLightHeader
-          ? "border-b border-beige bg-ivory/95 text-forest shadow-[0_6px_28px_-14px_rgba(16,64,39,0.18)] backdrop-blur-md"
-          : "border-b border-white/10 bg-forest-deep/25 text-ivory backdrop-blur-[2px]"
-      }`}
+      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${isLightHeader
+        ? "border-b border-beige bg-ivory/95 text-forest shadow-[0_6px_28px_-14px_rgba(16,64,39,0.18)] backdrop-blur-md"
+        : "border-b border-white/10 bg-forest-deep/25 text-ivory backdrop-blur-[2px]"
+        }`}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3 sm:px-8 lg:px-10">
         {/* Brand Emblem & Bilingual Wordmark */}
@@ -66,7 +65,7 @@ export function Navbar({ lang, onChangeLanguage, t }: NavbarProps) {
         >
           <NaturellaLogoMark
             variant={isLightHeader ? "dark" : "light"}
-            size={38}
+            size={58}
             className="transition-transform duration-500 ease-out group-hover:scale-105"
           />
           <div className="flex flex-col leading-none">
@@ -75,9 +74,8 @@ export function Navbar({ lang, onChangeLanguage, t }: NavbarProps) {
             </span>
             <span
               lang="ar"
-              className={`mt-0.5 text-[0.72rem] font-medium tracking-wider ${
-                isLightHeader ? "text-gold-muted" : "text-gold"
-              }`}
+              className={`arabic-brand-mark mt-0.5 text-xl leading-none! ${isLightHeader ? "text-gold-muted" : "text-gold"
+                }`}
             >
               ناتوريلا
             </span>
@@ -91,11 +89,10 @@ export function Navbar({ lang, onChangeLanguage, t }: NavbarProps) {
               <li key={item.href}>
                 <a
                   href={item.href}
-                  className={`relative inline-flex min-h-11 items-center px-3.5 text-[0.84rem] font-medium tracking-[0.04em] whitespace-nowrap transition-colors duration-200 after:absolute after:inset-x-3.5 after:bottom-2.5 after:h-px after:origin-start after:scale-x-0 after:bg-gold after:transition-transform after:duration-300 hover:after:scale-x-100 ${
-                    isLightHeader
-                      ? "text-forest/85 hover:text-forest"
-                      : "text-ivory/90 hover:text-white"
-                  }`}
+                  className={`relative inline-flex min-h-11 items-center px-3.5 text-[0.84rem] font-medium tracking-[0.04em] whitespace-nowrap transition-colors duration-200 after:absolute after:inset-x-3.5 after:bottom-2.5 after:h-px after:origin-start after:scale-x-0 after:bg-gold after:transition-transform after:duration-300 hover:after:scale-x-100 ${isLightHeader
+                    ? "text-forest/85 hover:text-forest"
+                    : "text-ivory/90 hover:text-white"
+                    }`}
                 >
                   {item.label}
                 </a>
@@ -109,11 +106,10 @@ export function Navbar({ lang, onChangeLanguage, t }: NavbarProps) {
           <div
             role="group"
             aria-label={t.languageLabel}
-            className={`inline-flex items-center rounded-full border p-0.5 text-xs font-semibold transition-colors ${
-              isLightHeader
-                ? "border-beige bg-parchment text-forest"
-                : "border-white/25 bg-forest-deep/45 text-ivory"
-            }`}
+            className={`inline-flex items-center rounded-full border p-0.5 text-xs font-semibold transition-colors ${isLightHeader
+              ? "border-beige bg-parchment text-forest"
+              : "border-white/25 bg-forest-deep/45 text-ivory"
+              }`}
           >
             {LANGUAGES.map((item) => {
               const active = lang === item.code;
@@ -124,15 +120,14 @@ export function Navbar({ lang, onChangeLanguage, t }: NavbarProps) {
                   onClick={() => onChangeLanguage(item.code)}
                   aria-pressed={active}
                   title={item.nativeTitle}
-                  className={`min-h-9 min-w-9 cursor-pointer rounded-full px-2.5 transition-colors ${
-                    active
-                      ? isLightHeader
-                        ? "bg-forest text-ivory"
-                        : "bg-gold text-forest-deep"
-                      : isLightHeader
-                        ? "text-forest/75 hover:text-forest"
-                        : "text-ivory/85 hover:text-white"
-                  }`}
+                  className={`min-h-9 min-w-9 cursor-pointer rounded-full px-2.5 transition-colors ${active
+                    ? isLightHeader
+                      ? "bg-forest text-ivory"
+                      : "bg-gold text-forest-deep"
+                    : isLightHeader
+                      ? "text-forest/75 hover:text-forest"
+                      : "text-ivory/85 hover:text-white"
+                    }`}
                 >
                   {item.label}
                 </button>
@@ -142,11 +137,10 @@ export function Navbar({ lang, onChangeLanguage, t }: NavbarProps) {
 
           <a
             href="#contact"
-            className={`hidden min-h-11 items-center rounded-full px-5 text-xs font-semibold uppercase tracking-[0.12em] whitespace-nowrap transition-all duration-200 sm:inline-flex ${
-              isLightHeader
-                ? "bg-forest text-ivory shadow-xs hover:bg-forest-deep"
-                : "border border-gold/80 bg-forest-deep/50 text-ivory hover:bg-gold hover:text-forest-deep"
-            }`}
+            className={`hidden min-h-11 items-center rounded-full px-5 text-xs font-semibold uppercase tracking-[0.12em] whitespace-nowrap transition-all duration-200 sm:inline-flex ${isLightHeader
+              ? "bg-forest text-ivory shadow-xs hover:bg-forest-deep"
+              : "border border-gold/80 bg-forest-deep/50 text-ivory hover:bg-gold hover:text-forest-deep"
+              }`}
           >
             {t.getInTouch}
           </a>
@@ -158,11 +152,10 @@ export function Navbar({ lang, onChangeLanguage, t }: NavbarProps) {
             aria-expanded={mobileOpen}
             aria-controls="mobile-navigation"
             aria-label={mobileOpen ? t.closeMenu : t.menuLabel}
-            className={`inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full border transition-colors lg:hidden ${
-              isLightHeader
-                ? "border-beige bg-parchment text-forest hover:bg-beige"
-                : "border-white/25 bg-forest-deep/55 text-ivory hover:bg-white/15"
-            }`}
+            className={`inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full border transition-colors lg:hidden ${isLightHeader
+              ? "border-beige bg-parchment text-forest hover:bg-beige"
+              : "border-white/25 bg-forest-deep/55 text-ivory hover:bg-white/15"
+              }`}
           >
             {mobileOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />

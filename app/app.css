@@ -18,9 +18,11 @@
   --color-ink: #17231C;
 
   /* Typography */
-  --font-serif: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
   --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-arabic: "IBM Plex Sans Arabic", "Tajawal", system-ui, sans-serif;
+  --font-arabic: "Cairo", system-ui, sans-serif;
+  --font-arabic-display: "El Messiri", "Cairo", serif;
+  --font-arabic-brand: "Reem Kufi", "El Messiri", serif;
 }
 
 :root {
@@ -43,10 +45,6 @@
   }
 
   html[dir="rtl"] {
-    font-family: var(--font-arabic);
-  }
-
-  html[dir="rtl"] .font-serif {
     font-family: var(--font-arabic);
   }
 
@@ -76,6 +74,43 @@
     outline: 2px solid var(--color-gold);
     outline-offset: 3px;
   }
+}
+
+/* Authentic Arabic Typography & Special Calligraphic Brand Signature */
+html[dir="rtl"],
+html[dir="rtl"] body {
+  font-family: var(--font-arabic);
+  line-height: 1.8;
+}
+
+html[dir="rtl"] .font-serif,
+html[dir="rtl"] :is(h1, h2, h3, h4, blockquote) {
+  font-family: var(--font-arabic-display);
+}
+
+html[dir="rtl"] h1 {
+  line-height: 1.28;
+}
+
+html[dir="rtl"] :is(h2, h3) {
+  line-height: 1.34;
+}
+
+html[dir="rtl"] [class*="tracking-"] {
+  letter-spacing: 0;
+}
+
+html[dir="rtl"] .italic {
+  font-style: normal;
+}
+
+/* Special Calligraphic Kufic Font for Naturella's Arabic Name (ناتوريلا) */
+html[dir] .arabic-brand-mark,
+:not(html)[lang="ar"] {
+  font-family: var(--font-arabic-brand);
+  font-style: normal;
+  letter-spacing: 0;
+  line-height: 1.35;
 }
 
 /* Tactile fine-paper grain overlay for editorial warmth */

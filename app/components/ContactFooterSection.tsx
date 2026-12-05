@@ -289,7 +289,10 @@ export function ContactFooterSection({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-beige pb-4">
                     <span className="font-serif text-lg italic text-forest">
-                      Naturella • <span lang="ar">ناتوريلا</span>
+                      Naturella •{" "}
+                      <span lang="ar" className="arabic-brand-mark text-lg font-semibold text-forest">
+                        ناتوريلا
+                      </span>
                     </span>
                     <p className="text-xs text-olive">
                       {contactT.form.requiredHint}
@@ -554,7 +557,7 @@ export function ContactFooterSection({
                   <p className="font-serif text-2xl font-semibold tracking-wide text-ivory">
                     Naturella
                   </p>
-                  <p lang="ar" className="text-sm font-medium text-gold">
+                  <p lang="ar" className="arabic-brand-mark text-base font-semibold text-gold">
                     ناتوريلا
                   </p>
                 </div>
@@ -677,7 +680,10 @@ export function ContactFooterSection({
                 {footerT.productsTitle}
               </h3>
               <ul className="mt-4 space-y-2.5 text-sm text-sage">
-                {t.products.items.slice(0, 5).map((prod) => (
+                {t.products.items
+                  .filter((prod) => !prod.hidden)
+                  .slice(0, 5)
+                  .map((prod) => (
                   <li key={prod.id}>
                     <a
                       href="#products"
@@ -697,11 +703,13 @@ export function ContactFooterSection({
             className="mt-16 overflow-hidden border-t border-white/10 pt-10 text-center"
           >
             <p
-              className="font-serif font-light tracking-[0.06em] text-ivory/15 select-none"
+              className="font-serif font-light tracking-[0.06em] text-ivory/20 select-none"
               style={{ fontSize: "clamp(2.5rem, 1.5rem + 5vw, 6.25rem)" }}
             >
-              Naturella <span className="text-gold/25">•</span>{" "}
-              <span lang="ar">ناتوريلا</span>
+              Naturella <span className="text-gold/30">•</span>{" "}
+              <span lang="ar" className="arabic-brand-mark font-semibold text-gold/30">
+                ناتوريلا
+              </span>
             </p>
           </div>
 
@@ -711,8 +719,12 @@ export function ContactFooterSection({
               © {new Date().getFullYear()} {footerT.copyright}
             </p>
             <div className="flex flex-wrap items-center gap-6">
-              <span className="font-medium text-gold/90">
-                {footerT.bilingualSignature}
+              <span className="inline-flex items-center gap-2 font-medium text-gold/95">
+                <span className="font-serif text-sm">Naturella</span>
+                <span aria-hidden="true">•</span>
+                <span lang="ar" className="arabic-brand-mark text-sm font-semibold">
+                  ناتوريلا
+                </span>
               </span>
               <button
                 type="button"

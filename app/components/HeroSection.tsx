@@ -60,9 +60,12 @@ export function HeroSection({ t }: HeroSectionProps) {
           </span>
           <span
             aria-hidden="true"
-            className="ms-auto hidden font-serif text-sm italic text-ivory/75 sm:inline"
+            className="ms-auto hidden font-serif text-sm italic text-ivory/80 sm:inline"
           >
-            Naturella • <span lang="ar">ناتوريلا</span>
+            Naturella •{" "}
+            <span lang="ar" className="arabic-brand-mark text-sm font-semibold text-gold">
+              ناتوريلا
+            </span>
           </span>
         </motion.div>
 
@@ -119,11 +122,11 @@ export function HeroSection({ t }: HeroSectionProps) {
               <div className="border-s border-ivory/20 ps-4">
                 <p
                   lang="ar"
-                  className="text-base font-medium leading-tight text-gold"
+                  className="arabic-brand-mark text-lg font-semibold leading-tight text-gold"
                 >
                   ناتوريلا
                 </p>
-                <p className="mt-1 text-[0.7rem] uppercase tracking-[0.2em] text-ivory/80">
+                <p className="mt-0.5 text-[0.7rem] uppercase tracking-[0.2em] text-ivory/80">
                   Atlas • Terroir
                 </p>
               </div>
