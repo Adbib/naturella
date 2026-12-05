@@ -108,11 +108,29 @@ export function ContactFooterSection({
       message: true,
     });
 
-    const checks: { key: FieldKey; err: string | null; ref: React.RefObject<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | null> }[] = [
-      { key: "fullName", err: validateField("fullName", fullName), ref: fullNameRef },
+    const checks: {
+      key: FieldKey;
+      err: string | null;
+      ref: React.RefObject<
+        HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | null
+      >;
+    }[] = [
+      {
+        key: "fullName",
+        err: validateField("fullName", fullName),
+        ref: fullNameRef,
+      },
       { key: "email", err: validateField("email", email), ref: emailRef },
-      { key: "subject", err: validateField("subject", selectedSubject), ref: subjectRef },
-      { key: "message", err: validateField("message", message), ref: messageRef },
+      {
+        key: "subject",
+        err: validateField("subject", selectedSubject),
+        ref: subjectRef,
+      },
+      {
+        key: "message",
+        err: validateField("message", message),
+        ref: messageRef,
+      },
     ];
 
     const firstInvalid = checks.find((c) => c.err !== null);
@@ -147,104 +165,116 @@ export function ContactFooterSection({
   const footerT = t.footer;
 
   return (
-    <footer id="contact" className="bg-forest text-ivory relative">
+    <footer id="contact" className="relative bg-forest-deep text-ivory">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/50 to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/55 to-transparent"
       />
 
-      {/* Contact Section */}
+      {/* Editorial Correspondence Desk */}
       <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-28 lg:px-10">
-        <div className="grid gap-14 lg:grid-cols-12">
-          {/* Left: Editorial Intro & Cooperative Coordinates */}
+        <div className="grid items-start gap-14 lg:grid-cols-12">
+          {/* Left: Cooperative Coordinates Ledger */}
           <Reveal className="lg:col-span-5">
-            <div className="mb-4 inline-flex items-center gap-3">
-              <span className="h-px w-7 bg-gold" aria-hidden="true" />
-              <span className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">
-                {contactT.eyebrow}
-              </span>
+            <div className="mb-4 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em] text-gold">
+              <span>08</span>
+              <span className="h-px w-8 bg-gold/80" aria-hidden="true" />
+              <span>{contactT.eyebrow}</span>
             </div>
 
             <h2
-              className="font-serif font-medium leading-[1.12] text-ivory"
-              style={{ fontSize: "clamp(2rem, 1.4rem + 2.2vw, 3.25rem)" }}
+              className="font-serif font-medium leading-[1.08] text-ivory"
+              style={{ fontSize: "clamp(2.05rem, 1.45rem + 2.1vw, 3.4rem)" }}
             >
               {contactT.headline}
             </h2>
 
-            <p className="mt-4 text-base leading-relaxed text-sage">
+            <p className="mt-5 text-base leading-relaxed text-sage">
               {contactT.subtitle}
             </p>
 
-            {/* Cooperative Info Card */}
-            <div className="mt-10 rounded-3xl border border-white/12 bg-forest-deep/55 p-7 space-y-6">
-              <h3 className="font-serif text-xl font-medium text-gold">
+            {/* Hairline Coordinates Ledger */}
+            <div className="mt-10 border-t border-white/15">
+              <p className="py-4 font-serif text-lg italic text-gold">
                 {contactT.infoTitle}
-              </h3>
+              </p>
 
-              <div className="flex items-start gap-3.5">
-                <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-gold" aria-hidden="true" />
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-sage">
-                    {contactT.locationLabel}
-                  </p>
-                  <p className="mt-0.5 text-sm text-ivory">
-                    {contactT.locationValue}
-                  </p>
+              <dl className="divide-y divide-white/15 border-t border-b border-white/15">
+                <div className="flex items-start gap-4 py-4">
+                  <MapPin
+                    className="mt-0.5 h-4.5 w-4.5 shrink-0 text-gold"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <dt className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-sage">
+                      {contactT.locationLabel}
+                    </dt>
+                    <dd className="mt-1 text-sm text-ivory">
+                      {contactT.locationValue}
+                    </dd>
+                  </div>
                 </div>
-              </div>
 
-              <div className="flex items-start gap-3.5">
-                <Mail className="mt-0.5 h-5 w-5 shrink-0 text-gold" aria-hidden="true" />
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-sage">
-                    {contactT.emailLabel}
-                  </p>
-                  <a
-                    href={`mailto:${contactT.emailValue}`}
-                    className="mt-0.5 inline-block text-sm text-ivory underline decoration-gold/50 underline-offset-4 transition-colors hover:text-gold"
-                  >
-                    {contactT.emailValue}
-                  </a>
+                <div className="flex items-start gap-4 py-4">
+                  <Mail
+                    className="mt-0.5 h-4.5 w-4.5 shrink-0 text-gold"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <dt className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-sage">
+                      {contactT.emailLabel}
+                    </dt>
+                    <dd className="mt-1">
+                      <a
+                        href={`mailto:${contactT.emailValue}`}
+                        className="text-sm text-ivory underline decoration-gold/55 underline-offset-4 transition-colors hover:text-gold"
+                      >
+                        {contactT.emailValue}
+                      </a>
+                    </dd>
+                  </div>
                 </div>
-              </div>
 
-              <div className="flex items-start gap-3.5">
-                <Clock className="mt-0.5 h-5 w-5 shrink-0 text-gold" aria-hidden="true" />
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-sage">
-                    {contactT.hoursLabel}
-                  </p>
-                  <p className="mt-0.5 text-sm text-ivory">
-                    {contactT.hoursValue}
-                  </p>
+                <div className="flex items-start gap-4 py-4">
+                  <Clock
+                    className="mt-0.5 h-4.5 w-4.5 shrink-0 text-gold"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <dt className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-sage">
+                      {contactT.hoursLabel}
+                    </dt>
+                    <dd className="mt-1 text-sm text-ivory">
+                      {contactT.hoursValue}
+                    </dd>
+                  </div>
                 </div>
-              </div>
+              </dl>
             </div>
           </Reveal>
 
-          {/* Right: Accessible Contact Form */}
+          {/* Right: Warm Tactile Ivory Stationery Form */}
           <Reveal delay={0.08} className="lg:col-span-7">
-            <div className="rounded-3xl border border-white/15 bg-forest-deep/65 p-6 shadow-xl sm:p-10">
+            <div className="naturella-paper rounded-2xl border border-gold/40 bg-ivory p-6 text-ink shadow-[0_28px_70px_-24px_rgba(0,0,0,0.55)] sm:p-10">
               {submitted ? (
                 <div
                   role="status"
                   aria-live="polite"
                   className="flex flex-col items-start gap-4 py-8"
                 >
-                  <div className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-gold/60 bg-forest text-gold">
+                  <div className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-forest/20 bg-parchment text-forest">
                     <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
                   </div>
-                  <h3 className="font-serif text-3xl font-medium text-ivory">
+                  <h3 className="font-serif text-3xl font-medium text-forest">
                     {contactT.form.successTitle}
                   </h3>
-                  <p className="max-w-lg text-base leading-relaxed text-sage">
+                  <p className="max-w-lg text-base leading-relaxed text-earth">
                     {contactT.form.successMessage}
                   </p>
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="mt-2 inline-flex min-h-11 items-center rounded-full border border-gold/70 px-6 py-2.5 text-sm font-semibold text-gold transition-colors hover:bg-gold hover:text-forest-deep cursor-pointer"
+                    className="mt-2 inline-flex min-h-11 cursor-pointer items-center rounded-full bg-forest px-6 py-2.5 text-sm font-semibold text-ivory transition-colors hover:bg-forest-deep"
                   >
                     {contactT.form.sendAnother}
                   </button>
@@ -257,19 +287,24 @@ export function ContactFooterSection({
                   aria-label={contactT.headline}
                   className="space-y-5"
                 >
-                  <p className="text-xs text-sage">
-                    {contactT.form.requiredHint}
-                  </p>
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-beige pb-4">
+                    <span className="font-serif text-lg italic text-forest">
+                      Naturella • <span lang="ar">ناتوريلا</span>
+                    </span>
+                    <p className="text-xs text-olive">
+                      {contactT.form.requiredHint}
+                    </p>
+                  </div>
 
                   <div className="grid gap-5 sm:grid-cols-2">
                     {/* Full Name */}
                     <div className="flex flex-col gap-1.5">
                       <label
                         htmlFor={`${formId}-name`}
-                        className="text-sm font-medium text-ivory"
+                        className="text-sm font-semibold text-forest"
                       >
                         {contactT.form.fullName}{" "}
-                        <span className="text-gold" aria-hidden="true">
+                        <span className="text-clay" aria-hidden="true">
                           *
                         </span>
                       </label>
@@ -289,14 +324,17 @@ export function ContactFooterSection({
                         aria-describedby={
                           errors.fullName ? `${formId}-name-err` : undefined
                         }
-                        className="min-h-12 w-full rounded-xl border border-white/20 bg-forest/70 px-4 py-2.5 text-base text-ivory placeholder:text-sage/60 transition-colors focus:border-gold"
+                        className="naturella-field-input min-h-12 w-full rounded-xl border border-beige bg-parchment/60 px-4 py-2.5 text-base text-ink placeholder:text-olive/70 transition-colors focus:border-forest"
                       />
                       {errors.fullName && (
                         <p
                           id={`${formId}-name-err`}
-                          className="flex items-center gap-1.5 text-xs text-amber-200"
+                          className="flex items-center gap-1.5 text-xs font-medium text-red-800"
                         >
-                          <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <AlertCircle
+                            className="h-3.5 w-3.5 shrink-0"
+                            aria-hidden="true"
+                          />
                           <span>{errors.fullName}</span>
                         </p>
                       )}
@@ -306,10 +344,10 @@ export function ContactFooterSection({
                     <div className="flex flex-col gap-1.5">
                       <label
                         htmlFor={`${formId}-email`}
-                        className="text-sm font-medium text-ivory"
+                        className="text-sm font-semibold text-forest"
                       >
                         {contactT.form.email}{" "}
-                        <span className="text-gold" aria-hidden="true">
+                        <span className="text-clay" aria-hidden="true">
                           *
                         </span>
                       </label>
@@ -332,14 +370,17 @@ export function ContactFooterSection({
                         aria-describedby={
                           errors.email ? `${formId}-email-err` : undefined
                         }
-                        className="min-h-12 w-full rounded-xl border border-white/20 bg-forest/70 px-4 py-2.5 text-base text-ivory placeholder:text-sage/60 transition-colors focus:border-gold"
+                        className="naturella-field-input min-h-12 w-full rounded-xl border border-beige bg-parchment/60 px-4 py-2.5 text-base text-ink placeholder:text-olive/70 transition-colors focus:border-forest"
                       />
                       {errors.email && (
                         <p
                           id={`${formId}-email-err`}
-                          className="flex items-center gap-1.5 text-xs text-amber-200"
+                          className="flex items-center gap-1.5 text-xs font-medium text-red-800"
                         >
-                          <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <AlertCircle
+                            className="h-3.5 w-3.5 shrink-0"
+                            aria-hidden="true"
+                          />
                           <span>{errors.email}</span>
                         </p>
                       )}
@@ -351,7 +392,7 @@ export function ContactFooterSection({
                     <div className="flex flex-col gap-1.5">
                       <label
                         htmlFor={`${formId}-phone`}
-                        className="text-sm font-medium text-ivory"
+                        className="text-sm font-semibold text-forest"
                       >
                         {contactT.form.phone}
                       </label>
@@ -365,7 +406,7 @@ export function ContactFooterSection({
                         placeholder={contactT.form.phonePlaceholder}
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
-                        className="min-h-12 w-full rounded-xl border border-white/20 bg-forest/70 px-4 py-2.5 text-base text-ivory placeholder:text-sage/60 transition-colors focus:border-gold"
+                        className="min-h-12 w-full rounded-xl border border-beige bg-parchment/60 px-4 py-2.5 text-base text-ink placeholder:text-olive/70 transition-colors focus:border-forest"
                       />
                     </div>
 
@@ -373,7 +414,7 @@ export function ContactFooterSection({
                     <div className="flex flex-col gap-1.5">
                       <label
                         htmlFor={`${formId}-org`}
-                        className="text-sm font-medium text-ivory"
+                        className="text-sm font-semibold text-forest"
                       >
                         {contactT.form.organization}
                       </label>
@@ -386,7 +427,7 @@ export function ContactFooterSection({
                         placeholder={contactT.form.organizationPlaceholder}
                         value={organization}
                         onChange={(e) => setOrganization(e.target.value)}
-                        className="min-h-12 w-full rounded-xl border border-white/20 bg-forest/70 px-4 py-2.5 text-base text-ivory placeholder:text-sage/60 transition-colors focus:border-gold"
+                        className="min-h-12 w-full rounded-xl border border-beige bg-parchment/60 px-4 py-2.5 text-base text-ink placeholder:text-olive/70 transition-colors focus:border-forest"
                       />
                     </div>
                   </div>
@@ -395,10 +436,10 @@ export function ContactFooterSection({
                   <div className="flex flex-col gap-1.5">
                     <label
                       htmlFor={`${formId}-subject`}
-                      className="text-sm font-medium text-ivory"
+                      className="text-sm font-semibold text-forest"
                     >
                       {contactT.form.subject}{" "}
-                      <span className="text-gold" aria-hidden="true">
+                      <span className="text-clay" aria-hidden="true">
                         *
                       </span>
                     </label>
@@ -414,7 +455,7 @@ export function ContactFooterSection({
                       aria-describedby={
                         errors.subject ? `${formId}-subject-err` : undefined
                       }
-                      className="min-h-12 w-full rounded-xl border border-white/20 bg-forest px-4 py-2.5 text-base text-ivory transition-colors focus:border-gold"
+                      className="naturella-field-input min-h-12 w-full rounded-xl border border-beige bg-parchment/60 px-4 py-2.5 text-base text-ink transition-colors focus:border-forest"
                     >
                       {contactT.form.subjects.map((option) => (
                         <option key={option.value} value={option.value}>
@@ -425,9 +466,12 @@ export function ContactFooterSection({
                     {errors.subject && (
                       <p
                         id={`${formId}-subject-err`}
-                        className="flex items-center gap-1.5 text-xs text-amber-200"
+                        className="flex items-center gap-1.5 text-xs font-medium text-red-800"
                       >
-                        <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <AlertCircle
+                          className="h-3.5 w-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
                         <span>{errors.subject}</span>
                       </p>
                     )}
@@ -437,10 +481,10 @@ export function ContactFooterSection({
                   <div className="flex flex-col gap-1.5">
                     <label
                       htmlFor={`${formId}-message`}
-                      className="text-sm font-medium text-ivory"
+                      className="text-sm font-semibold text-forest"
                     >
                       {contactT.form.message}{" "}
-                      <span className="text-gold" aria-hidden="true">
+                      <span className="text-clay" aria-hidden="true">
                         *
                       </span>
                     </label>
@@ -458,14 +502,17 @@ export function ContactFooterSection({
                       aria-describedby={
                         errors.message ? `${formId}-message-err` : undefined
                       }
-                      className="min-h-28 w-full resize-y rounded-xl border border-white/20 bg-forest/70 px-4 py-3 text-base text-ivory placeholder:text-sage/60 transition-colors focus:border-gold"
+                      className="naturella-field-input min-h-28 w-full resize-y rounded-xl border border-beige bg-parchment/60 px-4 py-3 text-base text-ink placeholder:text-olive/70 transition-colors focus:border-forest"
                     />
                     {errors.message && (
                       <p
                         id={`${formId}-message-err`}
-                        className="flex items-center gap-1.5 text-xs text-amber-200"
+                        className="flex items-center gap-1.5 text-xs font-medium text-red-800"
                       >
-                        <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <AlertCircle
+                          className="h-3.5 w-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
                         <span>{errors.message}</span>
                       </p>
                     )}
@@ -475,9 +522,12 @@ export function ContactFooterSection({
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full bg-gold px-8 py-3 text-sm font-semibold tracking-wide text-forest-deep shadow-md transition-colors hover:bg-ivory hover:text-forest disabled:opacity-70 sm:w-auto cursor-pointer"
+                      className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2.5 rounded-full bg-forest px-8 py-3 text-sm font-semibold tracking-wide text-ivory shadow-md transition-colors hover:bg-forest-deep disabled:opacity-70 sm:w-auto"
                     >
-                      <Send className="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
+                      <Send
+                        className="h-4 w-4 text-gold rtl:-scale-x-100"
+                        aria-hidden="true"
+                      />
                       <span>
                         {isSubmitting
                           ? contactT.form.submitting
@@ -492,13 +542,13 @@ export function ContactFooterSection({
         </div>
       </div>
 
-      {/* Footer Directory */}
-      <div className="border-t border-white/10 bg-forest-deep">
-        <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:px-10">
+      {/* Editorial Footer Directory & Monumental Signature */}
+      <div className="border-t border-white/12 bg-forest-deep">
+        <div className="mx-auto max-w-7xl px-5 pt-16 pb-12 sm:px-8 lg:px-10">
           <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
             {/* Brand Column */}
             <div className="lg:col-span-4">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3.5">
                 <NaturellaLogoMark variant="light" size={44} />
                 <div>
                   <p className="font-serif text-2xl font-semibold tracking-wide text-ivory">
@@ -518,7 +568,7 @@ export function ContactFooterSection({
                 <a
                   href="#contact"
                   aria-label="Instagram — Naturella"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-forest text-ivory transition-colors hover:border-gold hover:text-gold"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-cedar text-ivory transition-colors hover:border-gold hover:text-gold"
                 >
                   <svg
                     width="16"
@@ -539,7 +589,7 @@ export function ContactFooterSection({
                 <a
                   href="#contact"
                   aria-label="LinkedIn — Naturella"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-forest text-ivory transition-colors hover:border-gold hover:text-gold"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-cedar text-ivory transition-colors hover:border-gold hover:text-gold"
                 >
                   <svg
                     width="16"
@@ -560,7 +610,7 @@ export function ContactFooterSection({
                 <a
                   href={`mailto:${contactT.emailValue}`}
                   aria-label={`Email — ${contactT.emailValue}`}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-forest text-ivory transition-colors hover:border-gold hover:text-gold"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-cedar text-ivory transition-colors hover:border-gold hover:text-gold"
                 >
                   <Mail className="h-4 w-4" aria-hidden="true" />
                 </a>
@@ -574,22 +624,28 @@ export function ContactFooterSection({
               </h3>
               <ul className="mt-4 space-y-2.5 text-sm text-sage">
                 <li>
-                  <a href="#home" className="hover:text-ivory transition-colors">
+                  <a href="#home" className="transition-colors hover:text-ivory">
                     {t.nav.home}
                   </a>
                 </li>
                 <li>
-                  <a href="#about" className="hover:text-ivory transition-colors">
+                  <a href="#about" className="transition-colors hover:text-ivory">
                     {t.nav.about}
                   </a>
                 </li>
                 <li>
-                  <a href="#sustainability" className="hover:text-ivory transition-colors">
+                  <a
+                    href="#sustainability"
+                    className="transition-colors hover:text-ivory"
+                  >
                     {t.nav.sustainability}
                   </a>
                 </li>
                 <li>
-                  <a href="#partnerships" className="hover:text-ivory transition-colors">
+                  <a
+                    href="#partnerships"
+                    className="transition-colors hover:text-ivory"
+                  >
                     {t.partnerships.eyebrow}
                   </a>
                 </li>
@@ -606,7 +662,7 @@ export function ContactFooterSection({
                   <li key={act.id}>
                     <a
                       href="#activities"
-                      className="hover:text-ivory transition-colors"
+                      className="transition-colors hover:text-ivory"
                     >
                       {act.title}
                     </a>
@@ -615,7 +671,7 @@ export function ContactFooterSection({
               </ul>
             </div>
 
-            {/* Products & Contact */}
+            {/* Products */}
             <div className="lg:col-span-3">
               <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">
                 {footerT.productsTitle}
@@ -625,7 +681,7 @@ export function ContactFooterSection({
                   <li key={prod.id}>
                     <a
                       href="#products"
-                      className="hover:text-ivory transition-colors"
+                      className="transition-colors hover:text-ivory"
                     >
                       {prod.title}
                     </a>
@@ -635,8 +691,22 @@ export function ContactFooterSection({
             </div>
           </div>
 
+          {/* Monumental Bilingual Editorial Signature */}
+          <div
+            aria-hidden="true"
+            className="mt-16 overflow-hidden border-t border-white/10 pt-10 text-center"
+          >
+            <p
+              className="font-serif font-light tracking-[0.06em] text-ivory/15 select-none"
+              style={{ fontSize: "clamp(2.5rem, 1.5rem + 5vw, 6.25rem)" }}
+            >
+              Naturella <span className="text-gold/25">•</span>{" "}
+              <span lang="ar">ناتوريلا</span>
+            </p>
+          </div>
+
           {/* Bottom Legal Row */}
-          <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-8 text-xs text-sage sm:flex-row sm:items-center">
+          <div className="mt-8 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-8 text-xs text-sage sm:flex-row sm:items-center">
             <p>
               © {new Date().getFullYear()} {footerT.copyright}
             </p>
@@ -647,14 +717,14 @@ export function ContactFooterSection({
               <button
                 type="button"
                 onClick={() => setLegalModal("privacy")}
-                className="underline decoration-white/25 underline-offset-4 transition-colors hover:text-ivory cursor-pointer"
+                className="cursor-pointer underline decoration-white/25 underline-offset-4 transition-colors hover:text-ivory"
               >
                 {footerT.privacy}
               </button>
               <button
                 type="button"
                 onClick={() => setLegalModal("terms")}
-                className="underline decoration-white/25 underline-offset-4 transition-colors hover:text-ivory cursor-pointer"
+                className="cursor-pointer underline decoration-white/25 underline-offset-4 transition-colors hover:text-ivory"
               >
                 {footerT.terms}
               </button>
@@ -668,7 +738,7 @@ export function ContactFooterSection({
         ref={dialogRef}
         onClose={() => setLegalModal(null)}
         aria-labelledby={`${formId}-legal-title`}
-        className="naturella-dialog m-auto max-w-lg rounded-3xl border border-gold/40 bg-ivory p-7 text-forest shadow-2xl sm:p-8"
+        className="naturella-dialog m-auto max-w-lg rounded-2xl border border-gold/45 bg-ivory p-7 text-ink shadow-2xl sm:p-8"
       >
         {legalModal && (
           <div>
@@ -685,7 +755,7 @@ export function ContactFooterSection({
                 type="button"
                 onClick={() => setLegalModal(null)}
                 aria-label={footerT.legal.close}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-beige text-forest transition-colors hover:bg-beige cursor-pointer"
+                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-beige text-forest transition-colors hover:bg-beige"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -704,7 +774,7 @@ export function ContactFooterSection({
               <button
                 type="button"
                 onClick={() => setLegalModal(null)}
-                className="min-h-10 rounded-full bg-forest px-6 text-sm font-semibold text-ivory transition-colors hover:bg-forest-deep cursor-pointer"
+                className="min-h-10 cursor-pointer rounded-full bg-forest px-6 text-sm font-semibold text-ivory transition-colors hover:bg-forest-deep"
               >
                 {footerT.legal.close}
               </button>

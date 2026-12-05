@@ -223,7 +223,7 @@ export const translations: Record<Language, TranslationContent> = {
       lead: "Naturella (ناتوريلا) est une coopérative agricole marocaine engagée dans le développement d'une agriculture durable, respectueuse des cycles naturels et fidèle au patrimoine rural du Maroc.",
       body: "En unissant savoir-faire ancestral et pratiques écologiques modernes, nous accompagnons les producteurs locaux, soutenons les femmes et les jeunes des zones rurales, et créons des opportunités économiques durables tout en préservant nos terres.",
       imageAltPrimary:
-        "Membres de la coopérative marocaine triant des olives, figues et grenades fraîchement récoltées à l'ombre des oliviers",
+        "Vallée rouge et oliveraies verdoyantes entourant un village traditionnel de l'Atlas marocain",
       imageAltSecondary:
         "Cerises mûres, figues et grenades sur les branches ensoleillées d'un verger marocain",
       caption: "Savoir-faire coopératif & terroir de l'Atlas marocain",
@@ -679,7 +679,7 @@ export const translations: Record<Language, TranslationContent> = {
       lead: "ناتوريلا (Naturella) تعاونية فلاحية مغربية ملتزمة بتطوير زراعة مستدامة تحترم التوازن البيئي وتحتفي بالإرث الفلاحي المغربي الأصيل.",
       body: "من خلال المزج بين الخبرة الفلاحية المتوارثة والممارسات البيئية الحديثة، نواكب الفلاحين المحليين، وندعم المرأة القروية والشباب، ونخلق فرصاً اقتصادية مستدامة في قلب المناطق القروية.",
       imageAltPrimary:
-        "نساء وفلاحو تعاونية مغربية يفرزون الزيتون والتين والرمان الطازج تحت ظلال أشجار الزيتون",
+        "وادي التراب الأحمر وبساتين الزيتون الخضراء المحيطة بقرية تقليدية في جبال الأطلس المغربي",
       imageAltSecondary:
         "ثمار الكرز والتين والرمان الناضجة على أغصان بساتين مغربية مشمسة",
       caption: "خبرة تعاونية وخيرات الأطلس المغربي",
@@ -1129,7 +1129,7 @@ export const translations: Record<Language, TranslationContent> = {
       lead: "Naturella (ناتوريلا) is a Moroccan agricultural cooperative committed to advancing sustainable agriculture, uplifting rural communities, and honoring authentic local harvests.",
       body: "Bridging ancestral Moroccan orchard craft with ecological innovation, we support local farmers, create meaningful roles for rural women and youth, and cultivate lasting value in harmony with the land.",
       imageAltPrimary:
-        "Moroccan cooperative farmers sorting freshly harvested olives, figs, and pomegranates under olive trees",
+        "Red-earth foothills and lush olive groves surrounding a traditional Moroccan Atlas village",
       imageAltSecondary:
         "Ripe cherries, figs, and pomegranates growing on sunlit orchard branches in Morocco",
       caption: "Cooperative craftsmanship & Moroccan Atlas terroir",

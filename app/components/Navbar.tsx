@@ -21,7 +21,7 @@ export function Navbar({ lang, onChangeLanguage, t }: NavbarProps) {
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 40);
+      setScrolled(window.scrollY > 36);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -52,30 +52,30 @@ export function Navbar({ lang, onChangeLanguage, t }: NavbarProps) {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
+      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
         isLightHeader
-          ? "bg-ivory/95 text-forest backdrop-blur-md border-b border-beige/90 shadow-sm"
-          : "bg-gradient-to-b from-forest-deep/75 via-forest-deep/40 to-transparent text-ivory"
+          ? "border-b border-beige bg-ivory/95 text-forest shadow-[0_6px_28px_-14px_rgba(16,64,39,0.18)] backdrop-blur-md"
+          : "border-b border-white/10 bg-forest-deep/25 text-ivory backdrop-blur-[2px]"
       }`}
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8 lg:px-10">
-        {/* Left: Botanical Logo & Wordmark */}
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3 sm:px-8 lg:px-10">
+        {/* Brand Emblem & Bilingual Wordmark */}
         <a
           href="#home"
           className="group flex shrink-0 items-center gap-3 rounded-lg py-1"
         >
           <NaturellaLogoMark
             variant={isLightHeader ? "dark" : "light"}
-            size={40}
-            className="transition-transform duration-300 group-hover:scale-105"
+            size={38}
+            className="transition-transform duration-500 ease-out group-hover:scale-105"
           />
           <div className="flex flex-col leading-none">
-            <span className="font-serif text-xl font-semibold tracking-wide sm:text-2xl">
+            <span className="font-serif text-xl font-semibold tracking-wide sm:text-[1.4rem]">
               Naturella
             </span>
             <span
               lang="ar"
-              className={`text-[0.7rem] font-medium tracking-wider ${
+              className={`mt-0.5 text-[0.72rem] font-medium tracking-wider ${
                 isLightHeader ? "text-gold-muted" : "text-gold"
               }`}
             >
@@ -84,17 +84,17 @@ export function Navbar({ lang, onChangeLanguage, t }: NavbarProps) {
           </div>
         </a>
 
-        {/* Center: Primary Navigation */}
+        {/* Editorial Inline Navigation */}
         <nav aria-label="Primary" className="hidden lg:block">
           <ul className="flex items-center gap-1 xl:gap-2">
             {navItems.map((item) => (
               <li key={item.href}>
                 <a
                   href={item.href}
-                  className={`inline-flex min-h-11 items-center rounded-full px-3.5 text-sm font-medium transition-colors duration-200 whitespace-nowrap ${
+                  className={`relative inline-flex min-h-11 items-center px-3.5 text-[0.84rem] font-medium tracking-[0.04em] whitespace-nowrap transition-colors duration-200 after:absolute after:inset-x-3.5 after:bottom-2.5 after:h-px after:origin-start after:scale-x-0 after:bg-gold after:transition-transform after:duration-300 hover:after:scale-x-100 ${
                     isLightHeader
-                      ? "text-forest/85 hover:bg-beige/60 hover:text-forest"
-                      : "text-ivory/90 hover:bg-white/10 hover:text-white"
+                      ? "text-forest/85 hover:text-forest"
+                      : "text-ivory/90 hover:text-white"
                   }`}
                 >
                   {item.label}
@@ -104,14 +104,14 @@ export function Navbar({ lang, onChangeLanguage, t }: NavbarProps) {
           </ul>
         </nav>
 
-        {/* Right: Language Switcher + Primary CTA */}
+        {/* Right: Language Switcher & Correspondence CTA */}
         <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
           <div
             role="group"
             aria-label={t.languageLabel}
-            className={`inline-flex items-center rounded-full p-0.5 text-xs font-semibold border transition-colors ${
+            className={`inline-flex items-center rounded-full border p-0.5 text-xs font-semibold transition-colors ${
               isLightHeader
-                ? "border-beige bg-beige/50 text-forest"
+                ? "border-beige bg-parchment text-forest"
                 : "border-white/25 bg-forest-deep/45 text-ivory"
             }`}
           >
@@ -124,14 +124,14 @@ export function Navbar({ lang, onChangeLanguage, t }: NavbarProps) {
                   onClick={() => onChangeLanguage(item.code)}
                   aria-pressed={active}
                   title={item.nativeTitle}
-                  className={`min-h-9 min-w-9 rounded-full px-2.5 transition-colors cursor-pointer ${
+                  className={`min-h-9 min-w-9 cursor-pointer rounded-full px-2.5 transition-colors ${
                     active
                       ? isLightHeader
                         ? "bg-forest text-ivory"
                         : "bg-gold text-forest-deep"
                       : isLightHeader
                         ? "text-forest/75 hover:text-forest"
-                        : "text-ivory/80 hover:text-white"
+                        : "text-ivory/85 hover:text-white"
                   }`}
                 >
                   {item.label}
@@ -142,10 +142,10 @@ export function Navbar({ lang, onChangeLanguage, t }: NavbarProps) {
 
           <a
             href="#contact"
-            className={`hidden sm:inline-flex min-h-11 items-center rounded-full px-5 text-sm font-medium transition-all duration-200 whitespace-nowrap ${
+            className={`hidden min-h-11 items-center rounded-full px-5 text-xs font-semibold uppercase tracking-[0.12em] whitespace-nowrap transition-all duration-200 sm:inline-flex ${
               isLightHeader
-                ? "bg-forest text-ivory hover:bg-forest-deep shadow-sm"
-                : "border border-gold/80 bg-forest/70 text-ivory hover:bg-gold hover:text-forest-deep"
+                ? "bg-forest text-ivory shadow-xs hover:bg-forest-deep"
+                : "border border-gold/80 bg-forest-deep/50 text-ivory hover:bg-gold hover:text-forest-deep"
             }`}
           >
             {t.getInTouch}
@@ -158,10 +158,10 @@ export function Navbar({ lang, onChangeLanguage, t }: NavbarProps) {
             aria-expanded={mobileOpen}
             aria-controls="mobile-navigation"
             aria-label={mobileOpen ? t.closeMenu : t.menuLabel}
-            className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border lg:hidden transition-colors cursor-pointer ${
+            className={`inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full border transition-colors lg:hidden ${
               isLightHeader
-                ? "border-beige bg-beige/40 text-forest hover:bg-beige"
-                : "border-white/25 bg-forest-deep/50 text-ivory hover:bg-white/15"
+                ? "border-beige bg-parchment text-forest hover:bg-beige"
+                : "border-white/25 bg-forest-deep/55 text-ivory hover:bg-white/15"
             }`}
           >
             {mobileOpen ? (
@@ -173,31 +173,34 @@ export function Navbar({ lang, onChangeLanguage, t }: NavbarProps) {
         </div>
       </div>
 
-      {/* Mobile Navigation Drawer */}
+      {/* Mobile Editorial Drawer */}
       {mobileOpen && (
         <nav
           id="mobile-navigation"
           aria-label="Mobile"
-          className="border-t border-beige bg-ivory px-5 py-5 text-forest shadow-lg lg:hidden"
+          className="border-t border-beige bg-ivory px-5 py-6 text-forest shadow-xl lg:hidden"
         >
-          <ul className="flex flex-col gap-1">
-            {navItems.map((item) => (
+          <ul className="divide-y divide-beige/70">
+            {navItems.map((item, idx) => (
               <li key={item.href}>
                 <a
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className="flex min-h-12 items-center rounded-xl px-4 text-base font-medium text-forest transition-colors hover:bg-beige/60"
+                  className="flex min-h-12 items-center justify-between py-2.5 text-base font-medium text-forest transition-colors hover:text-gold-muted"
                 >
-                  {item.label}
+                  <span>{item.label}</span>
+                  <span className="font-serif text-sm italic text-gold-muted">
+                    0{idx + 1}
+                  </span>
                 </a>
               </li>
             ))}
           </ul>
-          <div className="mt-4 border-t border-beige pt-4">
+          <div className="mt-5 pt-2">
             <a
               href="#contact"
               onClick={() => setMobileOpen(false)}
-              className="flex min-h-12 w-full items-center justify-center rounded-full bg-forest px-6 text-sm font-semibold text-ivory transition-colors hover:bg-forest-deep"
+              className="flex min-h-12 w-full items-center justify-center rounded-full bg-forest px-6 text-sm font-semibold tracking-wide text-ivory transition-colors hover:bg-forest-deep"
             >
               {t.getInTouch}
             </a>

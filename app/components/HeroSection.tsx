@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import type { TranslationContent } from "../i18n/translations";
+import { NaturellaLogoMark } from "./NaturellaLogo";
 
 interface HeroSectionProps {
   t: TranslationContent["hero"];
@@ -12,88 +13,137 @@ export function HeroSection({ t }: HeroSectionProps) {
   return (
     <section
       id="home"
-      className="relative flex min-h-[100dvh] items-end overflow-hidden bg-forest-deep pb-16 pt-28 sm:items-center sm:pb-20 sm:pt-32"
+      className="relative flex min-h-[100dvh] flex-col justify-end overflow-hidden bg-forest-deep pt-28 pb-10 sm:pt-36 sm:pb-14"
     >
       {/* Full-bleed LCP Hero Photography */}
       <img
         src="/images/hero-orchard.jpg"
         alt={t.imageAlt}
+        width={1376}
+        height={768}
         fetchPriority="high"
+        loading="eager"
         decoding="async"
-        className="absolute inset-0 h-full w-full object-cover object-center"
+        className="scroll-parallax-media absolute inset-0 h-full w-full object-cover object-center"
       />
 
-      {/* Subtle Forest Green Editorial Gradient Overlay */}
+      {/* Sculpted atmospheric dawn-to-forest scrims preserving the sunlit right-hand path */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-t from-forest-deep/90 via-forest/55 to-forest-deep/45"
+        className="absolute inset-0"
+        style={{
+          background:
+            "linear-gradient(to top var(--in-oklab), rgba(9,38,23,0.92) 0%, rgba(16,64,39,0.52) 48%, rgba(9,38,23,0.42) 100%)",
+        }}
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-r from-forest-deep/75 via-forest/25 to-transparent rtl:bg-gradient-to-l"
+        className="absolute inset-0 rtl:-scale-x-100"
+        style={{
+          background:
+            "linear-gradient(to right var(--in-oklab), rgba(9,38,23,0.82) 0%, rgba(9,38,23,0.34) 55%, transparent 100%)",
+        }}
       />
 
-      {/* Editorial Content */}
+      {/* Foreground Editorial Composition */}
       <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
+        {/* Delicate Folio Rule */}
         <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-          className="max-w-3xl"
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          className="mb-7 flex items-center gap-4 border-b border-ivory/20 pb-4"
         >
-          {/* Small botanical eyebrow */}
-          <div className="mb-5 inline-flex items-center gap-3">
-            <span className="h-px w-8 bg-gold" aria-hidden="true" />
-            <span className="text-xs font-semibold uppercase tracking-[0.22em] text-gold sm:text-sm">
-              {t.eyebrow}
-            </span>
-          </div>
-
-          {/* Main H1 Headline */}
-          <h1
-            className="font-serif font-medium leading-[1.08] tracking-tight text-ivory"
-            style={{ fontSize: "clamp(2.4rem, 1.5rem + 3.6vw, 4.75rem)" }}
+          <span className="h-2 w-2 rounded-full bg-gold" aria-hidden="true" />
+          <span className="text-xs font-semibold uppercase tracking-[0.24em] text-gold">
+            {t.eyebrow}
+          </span>
+          <span
+            aria-hidden="true"
+            className="ms-auto hidden font-serif text-sm italic text-ivory/75 sm:inline"
           >
-            {t.headline}
-          </h1>
+            Naturella • <span lang="ar">ناتوريلا</span>
+          </span>
+        </motion.div>
 
-          {/* Supporting Narrative */}
-          <p className="mt-6 max-w-2xl text-base leading-relaxed text-ivory/90 sm:text-lg sm:leading-relaxed">
-            {t.subtitle}
-          </p>
+        <div className="grid items-end gap-10 lg:grid-cols-12">
+          {/* Primary Poetic Headline & CTAs */}
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-8"
+          >
+            <h1
+              className="font-serif font-medium leading-[1.03] tracking-tight text-ivory"
+              style={{ fontSize: "clamp(2.55rem, 1.85rem + 2.85vw, 4.9rem)" }}
+            >
+              {t.headline}
+            </h1>
 
-          {/* Dual Editorial CTAs */}
-          <div className="mt-9 flex flex-wrap items-center gap-4">
+            <p className="mt-6 max-w-xl text-base leading-relaxed text-ivory/90 sm:text-lg sm:leading-relaxed">
+              {t.subtitle}
+            </p>
+
+            <div className="mt-9 flex flex-wrap items-center gap-4">
+              <a
+                href="#about"
+                className="group inline-flex min-h-12 items-center gap-2.5 rounded-full bg-gold px-7 py-3 text-sm font-semibold tracking-wide text-forest-deep shadow-lg transition-all duration-300 hover:bg-ivory hover:text-forest"
+              >
+                <span>{t.primaryCta}</span>
+                <ArrowUpRight
+                  className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100"
+                  aria-hidden="true"
+                />
+              </a>
+
+              <a
+                href="#products"
+                className="inline-flex min-h-12 items-center rounded-full border border-ivory/45 bg-forest-deep/35 px-7 py-3 text-sm font-semibold tracking-wide text-ivory backdrop-blur-xs transition-colors duration-200 hover:border-gold hover:bg-forest-deep/70"
+              >
+                {t.secondaryCta}
+              </a>
+            </div>
+          </motion.div>
+
+          {/* Right: Botanical Seal & Architectural Scroll Anchor */}
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 1, delay: 0.25 }}
+            className="flex items-end justify-between gap-4 border-t border-ivory/15 pt-6 lg:col-span-4 lg:flex-col lg:items-end lg:border-t-0 lg:pt-0"
+          >
+            {/* Tactile Botanical Crest */}
+            <div className="flex items-center gap-4 rounded-2xl border border-ivory/20 bg-forest-deep/45 px-5 py-4 backdrop-blur-md">
+              <NaturellaLogoMark variant="light" size={34} />
+              <div className="border-s border-ivory/20 ps-4">
+                <p
+                  lang="ar"
+                  className="text-base font-medium leading-tight text-gold"
+                >
+                  ناتوريلا
+                </p>
+                <p className="mt-1 text-[0.7rem] uppercase tracking-[0.2em] text-ivory/80">
+                  Atlas • Terroir
+                </p>
+              </div>
+            </div>
+
+            {/* Subtle Vertical Scroll Thread */}
             <a
               href="#about"
-              className="inline-flex min-h-12 items-center gap-2.5 rounded-full bg-gold px-7 py-3 text-sm font-semibold tracking-wide text-forest-deep shadow-lg transition-all duration-200 hover:bg-ivory hover:text-forest"
+              aria-label={t.scrollHint}
+              className="group inline-flex items-center gap-3 py-2 text-xs font-medium uppercase tracking-[0.22em] text-ivory/80 transition-colors hover:text-gold"
             >
-              <span>{t.primaryCta}</span>
-              <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
+              <span>{t.scrollHint}</span>
+              <span className="relative flex h-11 w-px justify-center overflow-hidden bg-ivory/25">
+                <span className="animate-scroll-line h-6 w-px bg-gold" />
+              </span>
+              <ArrowDown className="sr-only" aria-hidden="true" />
             </a>
-
-            <a
-              href="#products"
-              className="inline-flex min-h-12 items-center rounded-full border border-ivory/45 bg-forest-deep/35 px-7 py-3 text-sm font-semibold tracking-wide text-ivory backdrop-blur-sm transition-colors duration-200 hover:border-gold hover:bg-forest/70"
-            >
-              {t.secondaryCta}
-            </a>
-          </div>
-        </motion.div>
+          </motion.div>
+        </div>
       </div>
-
-      {/* Subtle Scroll Indicator */}
-      <a
-        href="#about"
-        aria-label={t.scrollHint}
-        className="absolute bottom-6 start-1/2 z-10 flex -translate-x-1/2 rtl:translate-x-1/2 flex-col items-center gap-2 text-xs font-medium uppercase tracking-[0.2em] text-ivory/80 transition-colors hover:text-gold"
-      >
-        <span>{t.scrollHint}</span>
-        <span className="flex h-9 w-5 items-start justify-center rounded-full border border-gold/60 p-1">
-          <span className="animate-scroll-line h-3 w-0.5 rounded-full bg-gold" />
-        </span>
-        <ArrowDown className="sr-only" aria-hidden="true" />
-      </a>
     </section>
   );
 }
