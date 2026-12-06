@@ -8,11 +8,14 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
-import type { TranslationContent } from "../i18n/translations";
+import { useFetcher } from "react-router";
+import type { Language, TranslationContent } from "../i18n/translations";
+import type { action } from "../routes/home";
 import { Reveal } from "./MotionPrimitives";
 import { NaturellaLogoMark } from "./NaturellaLogo";
 
 interface ContactFooterSectionProps {
+  lang: Language;
   t: TranslationContent;
   selectedSubject: string;
   onSubjectChange: (subject: string) => void;
@@ -22,12 +25,14 @@ interface ContactFooterSectionProps {
 type FieldKey = "fullName" | "email" | "subject" | "message";
 
 export function ContactFooterSection({
+  lang,
   t,
   selectedSubject,
   onSubjectChange,
   prefilledNote,
 }: ContactFooterSectionProps) {
   const formId = useId();
+  const fetcher = useFetcher<typeof action>();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -39,8 +44,7 @@ export function ContactFooterSection({
     subject: false,
     message: false,
   });
-  const [submitted, setSubmitted] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [dismissedSuccess, setDismissedSuccess] = useState(false);
 
   const [legalModal, setLegalModal] = useState<"privacy" | "terms" | null>(
     null
@@ -52,12 +56,31 @@ export function ContactFooterSection({
   const subjectRef = useRef<HTMLSelectElement>(null);
   const messageRef = useRef<HTMLTextAreaElement>(null);
 
+  const isSubmitting = fetcher.state !== "idle";
+  const submitted = Boolean(fetcher.data?.ok && !dismissedSuccess);
+
   useEffect(() => {
     if (prefilledNote?.text) {
-      setSubmitted(false);
+      setDismissedSuccess(true);
       setMessage(prefilledNote.text);
     }
   }, [prefilledNote]);
+
+  useEffect(() => {
+    if (fetcher.state === "idle" && fetcher.data?.ok) {
+      setFullName("");
+      setEmail("");
+      setPhone("");
+      setOrganization("");
+      setMessage("");
+      setTouched({
+        fullName: false,
+        email: false,
+        subject: false,
+        message: false,
+      });
+    }
+  }, [fetcher.state, fetcher.data]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -88,12 +111,36 @@ export function ContactFooterSection({
     return null;
   };
 
+  const serverFieldErrors =
+    fetcher.data && !fetcher.data.ok ? fetcher.data.fieldErrors : null;
+
   const errors: Record<FieldKey, string | null> = {
-    fullName: touched.fullName ? validateField("fullName", fullName) : null,
-    email: touched.email ? validateField("email", email) : null,
-    subject: touched.subject ? validateField("subject", selectedSubject) : null,
-    message: touched.message ? validateField("message", message) : null,
+    fullName: touched.fullName
+      ? validateField("fullName", fullName)
+      : serverFieldErrors?.fullName
+        ? t.contact.form.errors.fullName
+        : null,
+    email: touched.email
+      ? validateField("email", email)
+      : serverFieldErrors?.email
+        ? t.contact.form.errors.email
+        : null,
+    subject: touched.subject
+      ? validateField("subject", selectedSubject)
+      : serverFieldErrors?.subject
+        ? t.contact.form.errors.subject
+        : null,
+    message: touched.message
+      ? validateField("message", message)
+      : serverFieldErrors?.message
+        ? t.contact.form.errors.message
+        : null,
   };
+
+  const submitError =
+    fetcher.data && !fetcher.data.ok && fetcher.data.error === "send_failed"
+      ? t.contact.form.errors.submitFailed
+      : null;
 
   const handleBlur = (key: FieldKey) => {
     setTouched((prev) => ({ ...prev, [key]: true }));
@@ -139,11 +186,8 @@ export function ContactFooterSection({
       return;
     }
 
-    setIsSubmitting(true);
-    window.setTimeout(() => {
-      setIsSubmitting(false);
-      setSubmitted(true);
-    }, 350);
+    setDismissedSuccess(false);
+    fetcher.submit(e.currentTarget, { method: "post" });
   };
 
   const handleReset = () => {
@@ -158,11 +202,14 @@ export function ContactFooterSection({
       subject: false,
       message: false,
     });
-    setSubmitted(false);
+    setDismissedSuccess(true);
   };
 
   const contactT = t.contact;
   const footerT = t.footer;
+  const selectedSubjectLabel =
+    contactT.form.subjects.find((option) => option.value === selectedSubject)
+      ?.label ?? selectedSubject;
 
   return (
     <footer id="contact" className="relative bg-forest-deep text-ivory">
@@ -287,6 +334,12 @@ export function ContactFooterSection({
                   aria-label={contactT.headline}
                   className="space-y-5"
                 >
+                  <input type="hidden" name="lang" value={lang} />
+                  <input
+                    type="hidden"
+                    name="subjectLabel"
+                    value={selectedSubjectLabel}
+                  />
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-beige pb-4">
                     <span className="font-serif text-lg italic text-forest">
                       Naturella •{" "}
@@ -520,6 +573,19 @@ export function ContactFooterSection({
                       </p>
                     )}
                   </div>
+
+                  {submitError && (
+                    <div
+                      role="alert"
+                      className="flex items-start gap-2.5 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900"
+                    >
+                      <AlertCircle
+                        className="mt-0.5 h-4 w-4 shrink-0 text-red-700"
+                        aria-hidden="true"
+                      />
+                      <span>{submitError}</span>
+                    </div>
+                  )}
 
                   <div className="pt-2">
                     <button

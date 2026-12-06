@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { data } from "react-router";
 import { AboutSection } from "../components/AboutSection";
 import { ActivitiesSection } from "../components/ActivitiesSection";
 import { ContactFooterSection } from "../components/ContactFooterSection";
@@ -10,7 +11,92 @@ import { PartnershipsSection } from "../components/PartnershipsSection";
 import { ProductsSection } from "../components/ProductsSection";
 import { SustainabilitySection } from "../components/SustainabilitySection";
 import { type Language, translations } from "../i18n/translations";
+import { sendContactEmail } from "../lib/email.server";
 import type { Route } from "./+types/home";
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+export type ContactActionData =
+  | {
+      ok: true;
+      error: null;
+      fieldErrors: null;
+    }
+  | {
+      ok: false;
+      error: "validation" | "send_failed";
+      fieldErrors: Partial<
+        Record<"fullName" | "email" | "subject" | "message", true>
+      > | null;
+    };
+
+function getFormString(formData: FormData, key: string, maxLength: number) {
+  const value = formData.get(key);
+  if (typeof value !== "string") return "";
+  return value.trim().slice(0, maxLength);
+}
+
+export async function action({ request }: Route.ActionArgs) {
+  const formData = await request.formData();
+
+  const fullName = getFormString(formData, "fullName", 150);
+  const email = getFormString(formData, "email", 254);
+  const phone = getFormString(formData, "phone", 50);
+  const organization = getFormString(formData, "organization", 150);
+  const subject = getFormString(formData, "subject", 100);
+  const subjectLabel = getFormString(formData, "subjectLabel", 150);
+  const message = getFormString(formData, "message", 5000);
+  const lang = getFormString(formData, "lang", 10);
+
+  const fieldErrors: Partial<
+    Record<"fullName" | "email" | "subject" | "message", true>
+  > = {};
+
+  if (fullName.length < 2) fieldErrors.fullName = true;
+  if (!EMAIL_REGEX.test(email)) fieldErrors.email = true;
+  if (subject.length === 0) fieldErrors.subject = true;
+  if (message.length < 10) fieldErrors.message = true;
+
+  if (Object.keys(fieldErrors).length > 0) {
+    return data<ContactActionData>(
+      {
+        ok: false,
+        error: "validation",
+        fieldErrors,
+      },
+      { status: 400 }
+    );
+  }
+
+  try {
+    await sendContactEmail({
+      fullName,
+      email,
+      phone: phone || undefined,
+      organization: organization || undefined,
+      subject,
+      subjectLabel: subjectLabel || undefined,
+      message,
+      lang: lang || undefined,
+    });
+
+    return data<ContactActionData>({
+      ok: true,
+      error: null,
+      fieldErrors: null,
+    });
+  } catch (error) {
+    console.error("Contact form email failed:", error);
+    return data<ContactActionData>(
+      {
+        ok: false,
+        error: "send_failed",
+        fieldErrors: null,
+      },
+      { status: 500 }
+    );
+  }
+}
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -71,6 +157,7 @@ export default function Home() {
       </main>
 
       <ContactFooterSection
+        lang={lang}
         t={t}
         selectedSubject={selectedSubject}
         onSubjectChange={setSelectedSubject}

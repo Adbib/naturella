@@ -161,6 +161,7 @@ export interface TranslationContent {
         email: string;
         subject: string;
         message: string;
+        submitFailed: string;
       };
       successTitle: string;
       successMessage: string;
@@ -492,28 +493,28 @@ export const translations: Record<Language, TranslationContent> = {
         {
           id: "farmers",
           label: "Agriculteurs locaux accompagnés",
-          placeholderValue: "—",
+          placeholderValue: "5",
           statusTag: "Suivi en cours",
           note: "Données vérifiées en cours de consolidation",
         },
         {
           id: "jobs",
           label: "Emplois ruraux créés",
-          placeholderValue: "—",
+          placeholderValue: "10",
           statusTag: "Indicateur annuel",
           note: "Inclut emplois directs et saisonniers",
         },
         {
           id: "products",
           label: "Produits agricoles développés",
-          placeholderValue: "8",
+          placeholderValue: "4",
           statusTag: "Catégories structurées",
           note: "Gammes fraîches & en développement",
         },
         {
           id: "initiatives",
           label: "Initiatives durables déployées",
-          placeholderValue: "—",
+          placeholderValue: "3",
           statusTag: "Feuille de route verte",
           note: "Eau, solaire, compost & biodiversité",
         },
@@ -613,6 +614,8 @@ export const translations: Record<Language, TranslationContent> = {
           email: "Saisissez une adresse e-mail valide (ex. vous@exemple.com).",
           subject: "Veuillez choisir un objet.",
           message: "Veuillez rédiger votre message (minimum 10 caractères).",
+          submitFailed:
+            "Impossible d'envoyer votre message pour le moment. Veuillez réessayer ou nous écrire directement à contact@naturella.info.",
         },
         successTitle: "Merci pour votre message.",
         successMessage:
@@ -952,28 +955,28 @@ export const translations: Record<Language, TranslationContent> = {
         {
           id: "farmers",
           label: "الفلاحون المحليون المستفيدون",
-          placeholderValue: "—",
+          placeholderValue: "5",
           statusTag: "قيد التوثيق",
           note: "يتم تحيين الأرقام بعد التدقيق الميداني",
         },
         {
           id: "jobs",
           label: "فرص الشغل القروية المحدثة",
-          placeholderValue: "—",
+          placeholderValue: "10",
           statusTag: "مؤشر سنوي",
           note: "يشمل مناصب الشغل القارة والموسمية",
         },
         {
           id: "products",
           label: "فئات المنتجات المطوّرة",
-          placeholderValue: "8",
+          placeholderValue: "4",
           statusTag: "سلاسل مهيكلة",
           note: "بين منتجات موسمية ومشاريع قيد التطوير",
         },
         {
           id: "initiatives",
           label: "المبادرات البيئية المستدامة",
-          placeholderValue: "—",
+          placeholderValue: "3",
           statusTag: "خارطة خضراء",
           note: "الماء، الطاقة الشمسية، الكمبوست والتنوع",
         },
@@ -1067,6 +1070,8 @@ export const translations: Record<Language, TranslationContent> = {
           email: "يرجى إدخال بريد إلكتروني صحيح.",
           subject: "يرجى اختيار الموضوع.",
           message: "يرجى كتابة رسالة لا تقل عن 10 أحرف.",
+          submitFailed:
+            "تعذر إرسال رسالتكم حالياً. يرجى المحاولة مرة أخرى أو مراسلتنا مباشرة على contact@naturella.info.",
         },
         successTitle: "شكراً لتواصلكم معنا.",
         successMessage:
@@ -1406,28 +1411,28 @@ export const translations: Record<Language, TranslationContent> = {
         {
           id: "farmers",
           label: "Local Farmers Supported",
-          placeholderValue: "—",
+          placeholderValue: "5",
           statusTag: "Pending Verification",
           note: "Baseline census currently in consolidation",
         },
         {
           id: "jobs",
           label: "Rural Jobs Created",
-          placeholderValue: "—",
+          placeholderValue: "10",
           statusTag: "Annual Metric",
           note: "Covers direct cooperative & seasonal roles",
         },
         {
           id: "products",
           label: "Agricultural Products Developed",
-          placeholderValue: "8",
+          placeholderValue: "4",
           statusTag: "Core Categories",
           note: "Seasonal harvests & upcoming lines",
         },
         {
           id: "initiatives",
           label: "Sustainable Initiatives",
-          placeholderValue: "—",
+          placeholderValue: "3",
           statusTag: "Green Roadmap",
           note: "Water, solar, compost & biodiversity",
         },
@@ -1526,6 +1531,8 @@ export const translations: Record<Language, TranslationContent> = {
           email: "Enter a valid email address (e.g. you@example.com).",
           subject: "Please choose a subject.",
           message: "Please write a message of at least 10 characters.",
+          submitFailed:
+            "Unable to send your message right now. Please try again or email us directly at contact@naturella.info.",
         },
         successTitle: "Thank you for reaching out.",
         successMessage:
