@@ -8,7 +8,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
-import { useFetcher } from "react-router";
+import { Link, useFetcher } from "react-router";
 import type { Language, TranslationContent } from "../i18n/translations";
 import type { action } from "../routes/home";
 import { Reveal } from "./MotionPrimitives";
@@ -20,6 +20,7 @@ interface ContactFooterSectionProps {
   selectedSubject: string;
   onSubjectChange: (subject: string) => void;
   prefilledNote: { id: number; text: string } | null;
+  diagnosisId?: string | null;
 }
 
 type FieldKey = "fullName" | "email" | "subject" | "message";
@@ -30,6 +31,7 @@ export function ContactFooterSection({
   selectedSubject,
   onSubjectChange,
   prefilledNote,
+  diagnosisId,
 }: ContactFooterSectionProps) {
   const formId = useId();
   const fetcher = useFetcher<typeof action>();
@@ -335,6 +337,13 @@ export function ContactFooterSection({
                   className="space-y-5"
                 >
                   <input type="hidden" name="lang" value={lang} />
+                  {diagnosisId && (
+                    <input
+                      type="hidden"
+                      name="diagnosisId"
+                      value={diagnosisId}
+                    />
+                  )}
                   <input
                     type="hidden"
                     name="subjectLabel"
@@ -742,6 +751,14 @@ export function ContactFooterSection({
                   >
                     {t.partnerships.eyebrow}
                   </a>
+                </li>
+                <li>
+                  <Link
+                    to="/diagnostic"
+                    className="transition-colors hover:text-gold"
+                  >
+                    {t.nav.diagnostic}
+                  </Link>
                 </li>
               </ul>
             </div>

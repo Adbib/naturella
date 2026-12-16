@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model ContactInquiry {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  fullName     String
+  email        String
+  phone        String?
+  organization String?
+  subject      String
+  subjectLabel String?
+  message      String
+  lang         String   @default("ar")
+  emailSent    Boolean  @default(false)
+  diagnosisId  String?  @db.ObjectId
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([email])
+}
+
+type PlantProblemItem {
+  name        String
+  category    String
+  likelihood  String
+  explanation String
+}
+
+type FollowUpItem {
+  question  String
+  answer    String
+  createdAt DateTime @default(now())
+}
+
+model PlantDiagnosis {
+  id               String             @id @default(auto()) @map("_id") @db.ObjectId
+  lang             String
+  cropType         String?
+  plantPart        String?
+  region           String?
+  farmerNote       String?
+  isPlant          Boolean
+  imageQuality     String
+  plantName        String
+  healthStatus     String
+  confidence       String
+  summary          String
+  darijaSummary    String?
+  possibleProblems PlantProblemItem[]
+  immediateSteps   String[]
+  preventionTips   String[]
+  safetyWarning    String
+  needsAgronomist  Boolean
+  providerUsed     String
+  clientIp         String?
+  deviceToken      String?
+  thumbnailDataUrl String?
+  followUps        FollowUpItem[]
+  createdAt        DateTime           @default(now())
+
+  @@index([createdAt])
+  @@index([healthStatus])
+  @@index([deviceToken, createdAt])
+}

@@ -11,10 +11,55 @@ import { PartnershipsSection } from "../components/PartnershipsSection";
 import { ProductsSection } from "../components/ProductsSection";
 import { SustainabilitySection } from "../components/SustainabilitySection";
 import { type Language, translations } from "../i18n/translations";
+import { isDatabaseConfigured, prisma } from "../lib/db.server";
 import { sendContactEmail } from "../lib/email.server";
 import type { Route } from "./+types/home";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const OBJECT_ID_REGEX = /^[a-f0-9]{24}$/i;
+
+export async function loader({ request }: Route.LoaderArgs) {
+  const url = new URL(request.url);
+  const diagnosisId = url.searchParams.get("diagnosisId")?.trim() || "";
+
+  if (!OBJECT_ID_REGEX.test(diagnosisId) || !isDatabaseConfigured()) {
+    return { diagnosisPrefill: null };
+  }
+
+  try {
+    const row = await prisma.plantDiagnosis.findUnique({
+      where: { id: diagnosisId },
+      select: {
+        id: true,
+        lang: true,
+        plantName: true,
+        healthStatus: true,
+        summary: true,
+        darijaSummary: true,
+        possibleProblems: true,
+      },
+    });
+
+    if (!row) {
+      return { diagnosisPrefill: null };
+    }
+
+    return {
+      diagnosisPrefill: {
+        id: row.id,
+        lang: row.lang,
+        plantName: row.plantName,
+        healthStatus: row.healthStatus,
+        summary: row.summary,
+        darijaSummary: row.darijaSummary ?? "",
+        problemNames: row.possibleProblems.map((p) => p.name).join(", "),
+      },
+    };
+  } catch (dbError) {
+    console.error("Failed to load diagnosis prefill from MongoDB:", dbError);
+    return { diagnosisPrefill: null };
+  }
+}
 
 export type ContactActionData =
   | {
@@ -47,6 +92,10 @@ export async function action({ request }: Route.ActionArgs) {
   const subjectLabel = getFormString(formData, "subjectLabel", 150);
   const message = getFormString(formData, "message", 5000);
   const lang = getFormString(formData, "lang", 10);
+  const rawDiagnosisId = getFormString(formData, "diagnosisId", 40);
+  const diagnosisId = OBJECT_ID_REGEX.test(rawDiagnosisId)
+    ? rawDiagnosisId
+    : null;
 
   const fieldErrors: Partial<
     Record<"fullName" | "email" | "subject" | "message", true>
@@ -68,6 +117,7 @@ export async function action({ request }: Route.ActionArgs) {
     );
   }
 
+  let emailError: unknown = null;
   try {
     await sendContactEmail({
       fullName,
@@ -79,14 +129,33 @@ export async function action({ request }: Route.ActionArgs) {
       message,
       lang: lang || undefined,
     });
-
-    return data<ContactActionData>({
-      ok: true,
-      error: null,
-      fieldErrors: null,
-    });
   } catch (error) {
+    emailError = error;
     console.error("Contact form email failed:", error);
+  }
+
+  if (isDatabaseConfigured()) {
+    try {
+      await prisma.contactInquiry.create({
+        data: {
+          fullName,
+          email,
+          phone: phone || null,
+          organization: organization || null,
+          subject,
+          subjectLabel: subjectLabel || null,
+          message,
+          lang: lang || "ar",
+          emailSent: emailError === null,
+          diagnosisId,
+        },
+      });
+    } catch (dbError) {
+      console.error("Failed to save contact inquiry to MongoDB:", dbError);
+    }
+  }
+
+  if (emailError !== null) {
     return data<ContactActionData>(
       {
         ok: false,
@@ -96,6 +165,12 @@ export async function action({ request }: Route.ActionArgs) {
       { status: 500 }
     );
   }
+
+  return data<ContactActionData>({
+    ok: true,
+    error: null,
+    fieldErrors: null,
+  });
 }
 
 export function meta({}: Route.MetaArgs) {
@@ -105,15 +180,57 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-export default function Home() {
+export default function Home({ loaderData }: Route.ComponentProps) {
   const [lang, setLang] = useState<Language>("ar");
-  const [selectedSubject, setSelectedSubject] = useState<string>("general");
+  const [selectedSubject, setSelectedSubject] = useState<string>(
+    loaderData.diagnosisPrefill ? "partnership" : "general"
+  );
+  const [diagnosisId, setDiagnosisId] = useState<string | null>(
+    loaderData.diagnosisPrefill?.id ?? null
+  );
   const [prefilledNote, setPrefilledNote] = useState<{
     id: number;
     text: string;
   } | null>(null);
 
   const t = translations[lang];
+
+  useEffect(() => {
+    try {
+      const savedLang = localStorage.getItem("naturella_lang");
+      if (savedLang === "ar" || savedLang === "fr" || savedLang === "en") {
+        setLang(savedLang);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  useEffect(() => {
+    const prefill = loaderData.diagnosisPrefill;
+    if (!prefill) return;
+
+    setSelectedSubject("partnership");
+    setDiagnosisId(prefill.id);
+    const issues = prefill.problemNames || "-";
+    const summaryText = prefill.darijaSummary || prefill.summary;
+    const text =
+      lang === "ar"
+        ? `مرحباً فريق ناتوريلا، قمت بفحص صورة (${prefill.plantName}) عبر المساعد الذكي.\nالحالة: ${prefill.healthStatus}\nالمشاكل المحتملة: ${issues}\nالملخص: ${summaryText}\nأرجو مساعدتي بتوجيه فلاحي أدق.`
+        : lang === "fr"
+          ? `Bonjour Naturella, j'ai effectué un pré-diagnostic photo (${prefill.plantName}).\nStatut : ${prefill.healthStatus}\nCauses probables : ${issues}\nRésumé : ${prefill.summary}\nMerci de m'orienter avec l'avis d'un agronome.`
+          : `Hello Naturella, I ran a camera plant check (${prefill.plantName}).\nStatus: ${prefill.healthStatus}\nLikely issues: ${issues}\nSummary: ${prefill.summary}\nPlease share an agronomist's advice.`;
+    setPrefilledNote({ id: Date.now(), text });
+  }, [loaderData.diagnosisPrefill, lang]);
+
+  const handleChangeLanguage = (nextLang: Language) => {
+    setLang(nextLang);
+    try {
+      localStorage.setItem("naturella_lang", nextLang);
+    } catch {
+      // Ignore storage errors
+    }
+  };
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -140,7 +257,7 @@ export default function Home() {
         {t.skipToContent}
       </a>
 
-      <Navbar lang={lang} onChangeLanguage={setLang} t={t.nav} />
+      <Navbar lang={lang} onChangeLanguage={handleChangeLanguage} t={t.nav} />
 
       <main id="main-content" tabIndex={-1}>
         <HeroSection t={t.hero} />
@@ -162,6 +279,7 @@ export default function Home() {
         selectedSubject={selectedSubject}
         onSubjectChange={setSelectedSubject}
         prefilledNote={prefilledNote}
+        diagnosisId={diagnosisId}
       />
     </div>
   );

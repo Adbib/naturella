@@ -1,5 +1,6 @@
 import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router";
 import type { Language, TranslationContent } from "../i18n/translations";
 import { NaturellaLogoMark } from "./NaturellaLogo";
 
@@ -7,6 +8,7 @@ interface NavbarProps {
   lang: Language;
   onChangeLanguage: (lang: Language) => void;
   t: TranslationContent["nav"];
+  forceLight?: boolean;
 }
 
 const LANGUAGES: { code: Language; label: string; nativeTitle: string }[] = [
@@ -15,7 +17,13 @@ const LANGUAGES: { code: Language; label: string; nativeTitle: string }[] = [
   { code: "en", label: "EN", nativeTitle: "English" },
 ];
 
-export function Navbar({ lang, onChangeLanguage, t }: NavbarProps) {
+export function Navbar({
+  lang,
+  onChangeLanguage,
+  t,
+  forceLight = false,
+}: NavbarProps) {
+  const { pathname } = useLocation();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -39,16 +47,20 @@ export function Navbar({ lang, onChangeLanguage, t }: NavbarProps) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [mobileOpen]);
 
-  const navItems = [
-    { href: "#home", label: t.home },
-    { href: "#about", label: t.about },
-    { href: "#activities", label: t.activities },
-    { href: "#products", label: t.products },
-    { href: "#sustainability", label: t.sustainability },
-    { href: "#contact", label: t.contact },
+  const isHome = pathname === "/";
+  const hashHref = (hash: string) => (isHome ? hash : `/${hash}`);
+
+  const navItems: Array<{ href: string; label: string; isRoute?: boolean }> = [
+    { href: hashHref("#home"), label: t.home },
+    { href: hashHref("#about"), label: t.about },
+    { href: hashHref("#activities"), label: t.activities },
+    { href: hashHref("#products"), label: t.products },
+    { href: hashHref("#sustainability"), label: t.sustainability },
+    { href: "/diagnostic", label: t.diagnostic, isRoute: true },
+    { href: hashHref("#contact"), label: t.contact },
   ];
 
-  const isLightHeader = scrolled || mobileOpen;
+  const isLightHeader = forceLight || scrolled || mobileOpen;
 
   return (
     <header
@@ -59,8 +71,8 @@ export function Navbar({ lang, onChangeLanguage, t }: NavbarProps) {
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3 sm:px-8 lg:px-10">
         {/* Brand Emblem & Bilingual Wordmark */}
-        <a
-          href="#home"
+        <Link
+          to="/"
           className="group flex shrink-0 items-center gap-3 rounded-lg py-1"
         >
           <NaturellaLogoMark
@@ -80,24 +92,38 @@ export function Navbar({ lang, onChangeLanguage, t }: NavbarProps) {
               ناتوريلا
             </span>
           </div>
-        </a>
+        </Link>
 
         {/* Editorial Inline Navigation */}
         <nav aria-label="Primary" className="hidden lg:block">
           <ul className="flex items-center gap-1 xl:gap-2">
-            {navItems.map((item) => (
-              <li key={item.href}>
-                <a
-                  href={item.href}
-                  className={`relative inline-flex min-h-11 items-center px-3.5 text-[0.84rem] font-medium tracking-[0.04em] whitespace-nowrap transition-colors duration-200 after:absolute after:inset-x-3.5 after:bottom-2.5 after:h-px after:origin-start after:scale-x-0 after:bg-gold after:transition-transform after:duration-300 hover:after:scale-x-100 ${isLightHeader
-                    ? "text-forest/85 hover:text-forest"
-                    : "text-ivory/90 hover:text-white"
-                    }`}
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
+            {navItems.map((item) => {
+              const isActiveRoute = item.isRoute && pathname === item.href;
+              const linkClassName = `relative inline-flex min-h-11 items-center px-3.5 text-[0.84rem] font-medium tracking-[0.04em] whitespace-nowrap transition-colors duration-200 after:absolute after:inset-x-3.5 after:bottom-2.5 after:h-px after:origin-start after:bg-gold after:transition-transform after:duration-300 hover:after:scale-x-100 ${
+                isActiveRoute ? "after:scale-x-100" : "after:scale-x-0"
+              } ${
+                isLightHeader
+                  ? "text-forest/85 hover:text-forest"
+                  : "text-ivory/90 hover:text-white"
+              }`;
+              return (
+                <li key={item.href}>
+                  {item.isRoute ? (
+                    <Link
+                      to={item.href}
+                      aria-current={isActiveRoute ? "page" : undefined}
+                      className={linkClassName}
+                    >
+                      {item.label}
+                    </Link>
+                  ) : (
+                    <a href={item.href} className={linkClassName}>
+                      {item.label}
+                    </a>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </nav>
 
@@ -136,7 +162,7 @@ export function Navbar({ lang, onChangeLanguage, t }: NavbarProps) {
           </div>
 
           <a
-            href="#contact"
+            href={hashHref("#contact")}
             className={`hidden min-h-11 items-center rounded-full px-5 text-xs font-semibold uppercase tracking-[0.12em] whitespace-nowrap transition-all duration-200 sm:inline-flex ${isLightHeader
               ? "bg-forest text-ivory shadow-xs hover:bg-forest-deep"
               : "border border-gold/80 bg-forest-deep/50 text-ivory hover:bg-gold hover:text-forest-deep"
@@ -176,22 +202,35 @@ export function Navbar({ lang, onChangeLanguage, t }: NavbarProps) {
           <ul className="divide-y divide-beige/70">
             {navItems.map((item, idx) => (
               <li key={item.href}>
-                <a
-                  href={item.href}
-                  onClick={() => setMobileOpen(false)}
-                  className="flex min-h-12 items-center justify-between py-2.5 text-base font-medium text-forest transition-colors hover:text-gold-muted"
-                >
-                  <span>{item.label}</span>
-                  <span className="font-serif text-sm italic text-gold-muted">
-                    0{idx + 1}
-                  </span>
-                </a>
+                {item.isRoute ? (
+                  <Link
+                    to={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className="flex min-h-12 items-center justify-between py-2.5 text-base font-medium text-forest transition-colors hover:text-gold-muted"
+                  >
+                    <span>{item.label}</span>
+                    <span className="font-serif text-sm italic text-gold-muted">
+                      0{idx + 1}
+                    </span>
+                  </Link>
+                ) : (
+                  <a
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className="flex min-h-12 items-center justify-between py-2.5 text-base font-medium text-forest transition-colors hover:text-gold-muted"
+                  >
+                    <span>{item.label}</span>
+                    <span className="font-serif text-sm italic text-gold-muted">
+                      0{idx + 1}
+                    </span>
+                  </a>
+                )}
               </li>
             ))}
           </ul>
           <div className="mt-5 pt-2">
             <a
-              href="#contact"
+              href={hashHref("#contact")}
               onClick={() => setMobileOpen(false)}
               className="flex min-h-12 w-full items-center justify-center rounded-full bg-forest px-6 text-sm font-semibold tracking-wide text-ivory transition-colors hover:bg-forest-deep"
             >

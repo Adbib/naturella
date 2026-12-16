@@ -34,6 +34,7 @@ export interface TranslationContent {
     activities: string;
     products: string;
     sustainability: string;
+    diagnostic: string;
     contact: string;
     getInTouch: string;
     menuLabel: string;
@@ -202,6 +203,7 @@ export const translations: Record<Language, TranslationContent> = {
       activities: "Activités",
       products: "Produits",
       sustainability: "Durabilité",
+      diagnostic: "Diagnostic",
       contact: "Contact",
       getInTouch: "Contactez-nous",
       menuLabel: "Menu",
@@ -664,6 +666,7 @@ export const translations: Record<Language, TranslationContent> = {
       activities: "أنشطتنا",
       products: "منتجاتنا",
       sustainability: "الاستدامة",
+      diagnostic: "فحص النبات",
       contact: "تواصل معنا",
       getInTouch: "تواصل معنا",
       menuLabel: "القائمة",
@@ -1120,6 +1123,7 @@ export const translations: Record<Language, TranslationContent> = {
       activities: "Activities",
       products: "Products",
       sustainability: "Sustainability",
+      diagnostic: "Plant Check",
       contact: "Contact",
       getInTouch: "Get in Touch",
       menuLabel: "Menu",
