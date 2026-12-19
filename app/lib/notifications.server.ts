@@ -5,7 +5,8 @@ import type webpushTypes from "web-push";
 import { isDatabaseConfigured, prisma } from "./db.server";
 
 const require = createRequire(import.meta.url);
-const webpush = require("web-push") as typeof webpushTypes;
+// const webpush = require("web-push") as typeof webpushTypes;
+const webpush = (await import("web-push")).default as typeof webpushTypes;
 
 let envLoaded = false;
 let vapidConfigured = false;
