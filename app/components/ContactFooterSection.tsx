@@ -760,6 +760,38 @@ export function ContactFooterSection({
                     {t.nav.diagnostic}
                   </Link>
                 </li>
+                <li>
+                  <Link
+                    to="/assistant"
+                    className="transition-colors hover:text-gold"
+                  >
+                    {t.nav.assistant}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/weather"
+                    className="transition-colors hover:text-gold"
+                  >
+                    {t.nav.weather}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/calendar"
+                    className="transition-colors hover:text-gold"
+                  >
+                    {t.nav.calendar}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/farm"
+                    className="transition-colors hover:text-gold"
+                  >
+                    {t.nav.farm}
+                  </Link>
+                </li>
               </ul>
             </div>
 

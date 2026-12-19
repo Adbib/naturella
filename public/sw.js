@@ -1,6 +1,10 @@
 const CACHE_VERSION = "naturella-pwa-v1";
 const SHELL_URLS = [
   "/diagnostic",
+  "/assistant",
+  "/weather",
+  "/calendar",
+  "/farm",
   "/manifest.webmanifest",
   "/favicon.svg",
   "/icons/icon-192.png",
@@ -64,10 +68,19 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  const isDiagnosticRoute =
-    url.pathname === "/diagnostic" || url.pathname === "/diagnostic.data";
+  const isAppRoute =
+    url.pathname === "/diagnostic" ||
+    url.pathname === "/diagnostic.data" ||
+    url.pathname === "/assistant" ||
+    url.pathname === "/assistant.data" ||
+    url.pathname === "/weather" ||
+    url.pathname === "/weather.data" ||
+    url.pathname === "/calendar" ||
+    url.pathname === "/calendar.data" ||
+    url.pathname === "/farm" ||
+    url.pathname === "/farm.data";
 
-  if (request.mode === "navigate" || isDiagnosticRoute) {
+  if (request.mode === "navigate" || isAppRoute) {
     event.respondWith(
       fetch(request)
         .then((response) => {
@@ -91,4 +104,44 @@ self.addEventListener("fetch", (event) => {
         })
     );
   }
+});
+
+self.addEventListener("push", (event) => {
+  if (!event.data) return;
+  let payload = {
+    title: "Naturella",
+    body: "New agronomist review available",
+    url: "/diagnostic",
+  };
+
+  try {
+    payload = { ...payload, ...event.data.json() };
+  } catch {
+    payload.body = event.data.text();
+  }
+
+  event.waitUntil(
+    self.registration.showNotification(payload.title, {
+      body: payload.body,
+      icon: "/icons/icon-192.png",
+      badge: "/icons/icon-192.png",
+      data: { url: payload.url || "/diagnostic" },
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const targetUrl = event.notification.data?.url || "/diagnostic";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window" }).then((clients) => {
+      for (const client of clients) {
+        if ("focus" in client) {
+          client.navigate(targetUrl);
+          return client.focus();
+        }
+      }
+      return self.clients.openWindow(targetUrl);
+    })
+  );
 });

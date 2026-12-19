@@ -1,5 +1,6 @@
 import {
   AlertTriangle,
+  Bell,
   Camera,
   CheckCircle2,
   ChevronLeft,
@@ -17,6 +18,7 @@ import {
   ShieldAlert,
   Sparkles,
   Stethoscope,
+  Sun,
   Trash2,
   Volume2,
   VolumeX,
@@ -27,6 +29,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Link, useFetcher, useNavigate } from "react-router";
 import { diagnosticCopy } from "../i18n/diagnostic";
 import type { Language } from "../i18n/translations";
+import { speakTextAloud, stopSpeechAloud } from "../lib/speech.client";
 import type {
   PlantDiagnosisResult,
   PlantFollowUpEntry,
@@ -38,8 +41,19 @@ export interface SavedPlantScan {
   createdAt: string;
   lang: Language;
   thumbnailDataUrl: string;
+  imageDataUrl?: string;
+  agronomistNote?: string | null;
+  reviewedBy?: string | null;
   followUps: PlantFollowUpEntry[];
   result: PlantDiagnosisResult;
+}
+
+export interface DiagnosticInitialContext {
+  cropType: string;
+  region: string;
+  lat: string;
+  lon: string;
+  location: string;
 }
 
 interface PlantDiagnosticViewProps {
@@ -47,6 +61,8 @@ interface PlantDiagnosticViewProps {
   scans: SavedPlantScan[];
   dbConfigured: boolean;
   whatsappPhone: string | null;
+  vapidPublicKey?: string | null;
+  initialContext?: DiagnosticInitialContext;
 }
 
 interface BeforeInstallPromptEvent extends Event {
@@ -173,6 +189,8 @@ export function PlantDiagnosticView({
   scans,
   dbConfigured,
   whatsappPhone,
+  vapidPublicKey,
+  initialContext,
 }: PlantDiagnosticViewProps) {
   const t = diagnosticCopy[lang];
   const formId = useId();
@@ -185,9 +203,9 @@ export function PlantDiagnosticView({
   const [preparing, setPreparing] = useState(false);
   const [clientError, setClientError] = useState<string | null>(null);
 
-  const [cropType, setCropType] = useState("");
+  const [cropType, setCropType] = useState(initialContext?.cropType ?? "");
   const [plantPart, setPlantPart] = useState("leaf");
-  const [region, setRegion] = useState("");
+  const [region, setRegion] = useState(initialContext?.region ?? "");
   const [farmerNote, setFarmerNote] = useState("");
 
   const [liveCameraOpen, setLiveCameraOpen] = useState(false);
@@ -202,6 +220,8 @@ export function PlantDiagnosticView({
     id: string | null;
     result: PlantDiagnosisResult;
     thumbnailDataUrl?: string;
+    agronomistNote?: string | null;
+    reviewedBy?: string | null;
     followUps: PlantFollowUpEntry[];
   } | null>(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
@@ -216,6 +236,7 @@ export function PlantDiagnosticView({
   const [isOnline, setIsOnline] = useState(true);
   const [installPromptEvent, setInstallPromptEvent] =
     useState<BeforeInstallPromptEvent | null>(null);
+  const [pushSubscribed, setPushSubscribed] = useState(false);
 
   const resultHeadingRef = useRef<HTMLHeadingElement>(null);
   const lastSavedFetcherDataRef = useRef<unknown>(null);
@@ -466,7 +487,7 @@ export function PlantDiagnosticView({
     formData.append("lang", lang);
     formData.append("cropType", cropType);
     formData.append("plantPart", plantPart);
-    formData.append("region", region);
+    formData.append("region", region || initialContext?.location || "");
     formData.append("farmerNote", farmerNote.trim());
 
     fetcher.submit(formData, {
@@ -477,10 +498,9 @@ export function PlantDiagnosticView({
 
   const handleToggleSpeech = () => {
     if (!speechSupported || !activeResult) return;
-    const synth = window.speechSynthesis;
 
     if (isSpeaking) {
-      synth.cancel();
+      stopSpeechAloud();
       setIsSpeaking(false);
       return;
     }
@@ -493,15 +513,13 @@ export function PlantDiagnosticView({
       ...r.immediateSteps,
     ].filter(Boolean);
 
-    const utterance = new SpeechSynthesisUtterance(spokenParts.join(". "));
-    utterance.lang = lang === "ar" ? "ar-MA" : lang === "fr" ? "fr-FR" : "en-US";
-    utterance.rate = 0.95;
-    utterance.onend = () => setIsSpeaking(false);
-    utterance.onerror = () => setIsSpeaking(false);
-
-    synth.cancel();
     setIsSpeaking(true);
-    synth.speak(utterance);
+    speakTextAloud({
+      text: spokenParts.join(". "),
+      lang,
+      onEnd: () => setIsSpeaking(false),
+      onError: () => setIsSpeaking(false),
+    });
   };
 
   const handleEscalateToAgronomist = () => {
@@ -546,6 +564,47 @@ export function PlantDiagnosticView({
     const choice = await installPromptEvent.userChoice.catch(() => null);
     if (choice?.outcome === "accepted") {
       setInstallPromptEvent(null);
+    }
+  };
+
+  const handleEnablePushNotifications = async () => {
+    if (
+      !vapidPublicKey ||
+      typeof window === "undefined" ||
+      !("serviceWorker" in navigator) ||
+      !("PushManager" in window)
+    ) {
+      return;
+    }
+
+    try {
+      const permission = await Notification.requestPermission();
+      if (permission !== "granted") return;
+
+      const reg = await navigator.serviceWorker.ready;
+      const base64 = vapidPublicKey.replace(/-/g, "+").replace(/_/g, "/");
+      const raw = window.atob(base64);
+      const keyArray = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i += 1) {
+        keyArray[i] = raw.charCodeAt(i);
+      }
+
+      const subscription = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: keyArray,
+      });
+
+      const res = await fetch("/api/push-subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(subscription.toJSON()),
+      });
+
+      if (res.ok) {
+        setPushSubscribed(true);
+      }
+    } catch {
+      // Ignore subscription failures on unsupported browsers
     }
   };
 
@@ -662,25 +721,53 @@ export function PlantDiagnosticView({
     },
   };
 
+  const weatherParams = new URLSearchParams();
+  if (cropType && cropType !== "other") {
+    weatherParams.set("crop", cropType);
+  }
+  if (region) {
+    weatherParams.set("region", region);
+  } else if (
+    initialContext?.lat &&
+    initialContext?.lon &&
+    initialContext?.location
+  ) {
+    weatherParams.set("lat", initialContext.lat);
+    weatherParams.set("lon", initialContext.lon);
+    weatherParams.set("location", initialContext.location);
+  }
+  const weatherQuery = weatherParams.toString();
+  const weatherHref = weatherQuery ? `/weather?${weatherQuery}` : "/weather";
+
   return (
     <main id="main-content" tabIndex={-1} className="pt-28 pb-20 sm:pt-32 sm:pb-24">
       <div className="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
         {/* Top Breadcrumb + Hero Header */}
         <div className="mb-10 border-b border-beige pb-8">
-          <Link
-            to="/"
-            className="inline-flex min-h-11 items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-olive transition-colors hover:text-forest"
-          >
-            <ChevronLeft
-              className="h-4 w-4 rtl:hidden"
-              aria-hidden="true"
-            />
-            <ChevronRight
-              className="hidden h-4 w-4 rtl:inline"
-              aria-hidden="true"
-            />
-            <span>{t.backHome}</span>
-          </Link>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Link
+              to="/"
+              className="inline-flex min-h-11 items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-olive transition-colors hover:text-forest"
+            >
+              <ChevronLeft
+                className="h-4 w-4 rtl:hidden"
+                aria-hidden="true"
+              />
+              <ChevronRight
+                className="hidden h-4 w-4 rtl:inline"
+                aria-hidden="true"
+              />
+              <span>{t.backHome}</span>
+            </Link>
+
+            <Link
+              to={weatherHref}
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-forest/25 bg-parchment px-4 py-2 text-xs font-semibold text-forest transition-colors hover:border-forest hover:bg-beige"
+            >
+              <Sun className="h-4 w-4" aria-hidden="true" />
+              <span>{t.goToWeather}</span>
+            </Link>
+          </div>
 
           <div className="mt-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em] text-gold-muted">
             <Sparkles className="h-4 w-4 text-gold" aria-hidden="true" />
@@ -698,8 +785,8 @@ export function PlantDiagnosticView({
             {t.subtitle}
           </p>
 
-          {/* Offline Status & Android PWA Install Banner */}
-          {(!isOnline || installPromptEvent) && (
+          {/* Offline Status, Push Opt-In & Android PWA Install Banner */}
+          {(!isOnline || installPromptEvent || (vapidPublicKey && !pushSubscribed)) && (
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
               {!isOnline && (
                 <div
@@ -709,6 +796,23 @@ export function PlantDiagnosticView({
                   <WifiOff className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{t.pwa.offlineBanner}</span>
                 </div>
+              )}
+
+              {vapidPublicKey && !pushSubscribed && isOnline && (
+                <button
+                  type="button"
+                  onClick={handleEnablePushNotifications}
+                  className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-forest/25 bg-white px-4 py-2 text-xs font-semibold text-forest transition-colors hover:border-forest hover:bg-parchment"
+                >
+                  <Bell className="h-4 w-4" aria-hidden="true" />
+                  <span>
+                    {lang === "ar"
+                      ? "تفعيل إشعار رد المهندس"
+                      : lang === "fr"
+                        ? "M'alerter quand l'agronome répond"
+                        : "Notify me when agronomist replies"}
+                  </span>
+                </button>
               )}
 
               {installPromptEvent && (
@@ -1165,6 +1269,43 @@ export function PlantDiagnosticView({
                     )}
                   </div>
 
+                  {/* Saved/Scanned Photo Preview */}
+                  {activeResult.thumbnailDataUrl && (
+                    <div className="mt-5 overflow-hidden rounded-xl border border-beige bg-ivory p-2">
+                      <img
+                        src={activeResult.thumbnailDataUrl}
+                        alt={activeResult.result.plantName}
+                        className="max-h-60 w-full rounded-lg object-contain"
+                      />
+                    </div>
+                  )}
+
+                  {/* Official Agronomist Note (from /admin) */}
+                  {activeResult.agronomistNote && (
+                    <div className="mt-5 rounded-xl border border-emerald-700/35 bg-emerald-50 p-4">
+                      <div className="flex items-start gap-2.5">
+                        <Stethoscope
+                          className="mt-0.5 h-5 w-5 shrink-0 text-emerald-800"
+                          aria-hidden="true"
+                        />
+                        <div>
+                          <h3 className="text-xs font-semibold uppercase tracking-wider text-emerald-950">
+                            {t.results.agronomistReviewTitle}
+                          </h3>
+                          <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-emerald-950">
+                            {activeResult.agronomistNote}
+                          </p>
+                          {activeResult.reviewedBy && (
+                            <p className="mt-1.5 text-xs font-medium text-emerald-800">
+                              {t.results.reviewedByPrefix}{" "}
+                              {activeResult.reviewedBy}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
                   {/* Darija Summary (if Arabic) */}
                   {activeResult.result.darijaSummary && (
                     <div className="mt-5 rounded-xl border border-gold/40 bg-parchment/90 p-4">
@@ -1556,7 +1697,12 @@ export function PlantDiagnosticView({
                             setActiveResult({
                               id: item.id,
                               result: item.result,
-                              thumbnailDataUrl: item.thumbnailDataUrl || undefined,
+                              thumbnailDataUrl:
+                                item.imageDataUrl ||
+                                item.thumbnailDataUrl ||
+                                undefined,
+                              agronomistNote: item.agronomistNote ?? null,
+                              reviewedBy: item.reviewedBy ?? null,
                               followUps: item.followUps ?? [],
                             })
                           }

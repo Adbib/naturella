@@ -8,7 +8,11 @@ import {
 import { diagnosticCopy } from "../i18n/diagnostic";
 import { type Language, translations } from "../i18n/translations";
 import { isDatabaseConfigured, prisma } from "../lib/db.server";
-import { getOrCreateFarmerToken } from "../lib/farmer-session.server";
+import {
+  getCurrentFarmerAccount,
+  getOrCreateFarmerToken,
+} from "../lib/farmer-session.server";
+import { getVapidPublicKey } from "../lib/notifications.server";
 import {
   analyzePlantPhoto,
   answerPlantFollowUp,
@@ -93,6 +97,16 @@ export async function loader({ request }: Route.LoaderArgs) {
   const headers = buildCookieHeaders(setCookieHeader);
   const whatsappPhone =
     process.env.COOPERATIVE_WHATSAPP_PHONE?.replace(/\D/g, "") || null;
+  const vapidPublicKey = getVapidPublicKey();
+
+  const url = new URL(request.url);
+  const initialContext = {
+    cropType: url.searchParams.get("crop")?.trim().slice(0, 80) || "",
+    region: url.searchParams.get("region")?.trim().slice(0, 80) || "",
+    lat: url.searchParams.get("lat")?.trim().slice(0, 30) || "",
+    lon: url.searchParams.get("lon")?.trim().slice(0, 30) || "",
+    location: url.searchParams.get("location")?.trim().slice(0, 100) || "",
+  };
 
   if (!isDatabaseConfigured()) {
     return data(
@@ -100,14 +114,19 @@ export async function loader({ request }: Route.LoaderArgs) {
         scans: [] as SavedPlantScan[],
         dbConfigured: false,
         whatsappPhone,
+        vapidPublicKey,
+        initialContext,
       },
       { headers }
     );
   }
 
   try {
+    const farmer = await getCurrentFarmerAccount(request);
     const rows = await prisma.plantDiagnosis.findMany({
-      where: { deviceToken },
+      where: farmer
+        ? { OR: [{ deviceToken }, { farmerId: farmer.id }] }
+        : { deviceToken },
       orderBy: { createdAt: "desc" },
       take: 20,
     });
@@ -117,6 +136,9 @@ export async function loader({ request }: Route.LoaderArgs) {
       createdAt: row.createdAt.toISOString(),
       lang: normalizeLang(row.lang),
       thumbnailDataUrl: row.thumbnailDataUrl ?? "",
+      imageDataUrl: row.imageDataUrl ?? row.thumbnailDataUrl ?? "",
+      agronomistNote: row.agronomistNote ?? null,
+      reviewedBy: row.reviewedBy ?? null,
       followUps: (row.followUps ?? []).map((item) => ({
         question: item.question,
         answer: item.answer,
@@ -146,11 +168,26 @@ export async function loader({ request }: Route.LoaderArgs) {
       },
     }));
 
-    return data({ scans, dbConfigured: true, whatsappPhone }, { headers });
+    return data(
+      {
+        scans,
+        dbConfigured: true,
+        whatsappPhone,
+        vapidPublicKey,
+        initialContext,
+      },
+      { headers }
+    );
   } catch (dbError) {
     console.error("Failed to load plant diagnoses from MongoDB:", dbError);
     return data(
-      { scans: [] as SavedPlantScan[], dbConfigured: false, whatsappPhone },
+      {
+        scans: [] as SavedPlantScan[],
+        dbConfigured: false,
+        whatsappPhone,
+        vapidPublicKey,
+        initialContext,
+      },
       { headers }
     );
   }
@@ -158,6 +195,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export async function action({ request }: Route.ActionArgs) {
   const { deviceToken, setCookieHeader } = getOrCreateFarmerToken(request);
+  const farmer = await getCurrentFarmerAccount(request);
   const headers = buildCookieHeaders(setCookieHeader);
 
   let formData: FormData;
@@ -332,11 +370,16 @@ export async function action({ request }: Route.ActionArgs) {
         "base64"
       );
       mimeType = optionalImage.type as "image/jpeg" | "image/png" | "image/webp";
-    } else if (existing.thumbnailDataUrl?.startsWith("data:image/jpeg;base64,")) {
-      imageBase64 = existing.thumbnailDataUrl.slice(
-        "data:image/jpeg;base64,".length
+    } else {
+      const storedDataUrl =
+        existing.imageDataUrl || existing.thumbnailDataUrl || "";
+      const match = storedDataUrl.match(
+        /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/
       );
-      mimeType = "image/jpeg";
+      if (match) {
+        mimeType = match[1] as "image/jpeg" | "image/png" | "image/webp";
+        imageBase64 = match[2];
+      }
     }
 
     try {
@@ -531,7 +574,10 @@ export async function action({ request }: Route.ActionArgs) {
             providerUsed: result.providerUsed,
             clientIp,
             deviceToken,
+            farmerId: farmer?.id ?? null,
+            farmerPhone: farmer?.phone ?? null,
             thumbnailDataUrl,
+            imageDataUrl: `data:${mimeType};base64,${imageBase64}`,
             followUps: [],
           },
         });
@@ -644,6 +690,8 @@ export default function DiagnosticPage({ loaderData }: Route.ComponentProps) {
         scans={loaderData.scans}
         dbConfigured={loaderData.dbConfigured}
         whatsappPhone={loaderData.whatsappPhone}
+        vapidPublicKey={loaderData.vapidPublicKey}
+        initialContext={loaderData.initialContext}
       />
     </div>
   );

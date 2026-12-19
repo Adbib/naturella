@@ -1,11 +1,21 @@
 import type { TranslationContent } from "../i18n/translations";
+import type { LiveImpactMetrics } from "../routes/home";
 import { Reveal } from "./MotionPrimitives";
 
 interface ImpactSectionProps {
   t: TranslationContent["impact"];
+  liveMetrics?: LiveImpactMetrics | null;
 }
 
-export function ImpactSection({ t }: ImpactSectionProps) {
+export function ImpactSection({ t, liveMetrics }: ImpactSectionProps) {
+  const metricValues = liveMetrics
+    ? [
+        liveMetrics.totalScans,
+        liveMetrics.totalParcels,
+        liveMetrics.totalFarmers,
+        liveMetrics.totalReviewed,
+      ]
+    : null;
   return (
     <section
       id="impact"
@@ -61,32 +71,39 @@ export function ImpactSection({ t }: ImpactSectionProps) {
         {/* Honest Cooperative Tracking Ledger (No Fabricated Metrics) */}
         <Reveal delay={0.12} className="mt-16 rounded-2xl border border-beige bg-parchment/80 p-6 sm:mt-20 sm:p-10">
           <dl className="grid divide-y divide-beige sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
-            {t.indicators.map((indicator, idx) => (
-              <div
-                key={indicator.id}
-                className={`flex flex-col justify-between py-6 sm:px-6 ${
-                  idx === 0 ? "lg:ps-0" : ""
-                } ${idx === t.indicators.length - 1 ? "lg:pe-0" : ""} ${
-                  idx >= 2 ? "sm:border-t sm:border-beige lg:border-t-0" : ""
-                } ${idx % 2 === 1 ? "sm:border-s sm:border-beige lg:border-s" : ""}`}
-              >
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-serif text-4xl font-semibold tracking-tight text-forest sm:text-5xl">
-                    {indicator.placeholderValue}
-                  </span>
-                  <span className="rounded-full border border-gold/60 bg-ivory px-2.5 py-0.5 text-[0.68rem] font-semibold uppercase tracking-wider text-gold-muted">
-                    {indicator.statusTag}
-                  </span>
-                </div>
+            {t.indicators.map((indicator, idx) => {
+              const liveCount = metricValues?.[idx];
+              const displayValue =
+                typeof liveCount === "number" && liveCount > 0
+                  ? liveCount.toLocaleString()
+                  : indicator.placeholderValue;
+              return (
+                <div
+                  key={indicator.id}
+                  className={`flex flex-col justify-between py-6 sm:px-6 ${
+                    idx === 0 ? "lg:ps-0" : ""
+                  } ${idx === t.indicators.length - 1 ? "lg:pe-0" : ""} ${
+                    idx >= 2 ? "sm:border-t sm:border-beige lg:border-t-0" : ""
+                  } ${idx % 2 === 1 ? "sm:border-s sm:border-beige lg:border-s" : ""}`}
+                >
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="font-serif text-4xl font-semibold tracking-tight text-forest sm:text-5xl">
+                      {displayValue}
+                    </span>
+                    <span className="rounded-full border border-gold/60 bg-ivory px-2.5 py-0.5 text-[0.68rem] font-semibold uppercase tracking-wider text-gold-muted">
+                      {indicator.statusTag}
+                    </span>
+                  </div>
 
-                <dt className="mt-5 font-serif text-xl font-semibold text-forest">
-                  {indicator.label}
-                </dt>
-                <dd className="mt-1.5 text-xs leading-relaxed text-olive">
-                  {indicator.note}
-                </dd>
-              </div>
-            ))}
+                  <dt className="mt-5 font-serif text-xl font-semibold text-forest">
+                    {indicator.label}
+                  </dt>
+                  <dd className="mt-1.5 text-xs leading-relaxed text-olive">
+                    {indicator.note}
+                  </dd>
+                </div>
+              );
+            })}
           </dl>
 
           <p className="mt-6 border-t border-beige pt-4 text-xs italic leading-relaxed text-earth">

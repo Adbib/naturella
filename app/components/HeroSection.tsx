@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Camera } from "lucide-react";
+import { Link } from "react-router";
 import type { TranslationContent } from "../i18n/translations";
 import { NaturellaLogoMark } from "./NaturellaLogo";
 
@@ -106,6 +107,14 @@ export function HeroSection({ t }: HeroSectionProps) {
               >
                 {t.secondaryCta}
               </a>
+
+              <Link
+                to="/diagnostic"
+                className="inline-flex min-h-12 items-center gap-2 rounded-full border border-gold/70 bg-forest/80 px-6 py-3 text-sm font-semibold tracking-wide text-ivory backdrop-blur-xs transition-colors duration-200 hover:bg-gold hover:text-forest-deep"
+              >
+                <Camera className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{t.diagnosticCta}</span>
+              </Link>
             </div>
           </motion.div>
 

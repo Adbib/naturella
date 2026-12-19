@@ -1,5 +1,5 @@
-import { Menu, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ChevronDown, Menu, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import type { Language, TranslationContent } from "../i18n/translations";
 import { NaturellaLogoMark } from "./NaturellaLogo";
@@ -26,6 +26,8 @@ export function Navbar({
   const { pathname } = useLocation();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const toolsRef = useRef<HTMLLIElement>(null);
 
   useEffect(() => {
     const onScroll = () => {
@@ -37,28 +39,53 @@ export function Navbar({
   }, []);
 
   useEffect(() => {
-    if (!mobileOpen) return;
+    if (!mobileOpen && !toolsOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setMobileOpen(false);
+        setToolsOpen(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [mobileOpen]);
+  }, [mobileOpen, toolsOpen]);
+
+  useEffect(() => {
+    if (!toolsOpen) return;
+    const onClickOutside = (e: MouseEvent) => {
+      if (toolsRef.current && !toolsRef.current.contains(e.target as Node)) {
+        setToolsOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onClickOutside);
+    return () => document.removeEventListener("mousedown", onClickOutside);
+  }, [toolsOpen]);
+
+  useEffect(() => {
+    setToolsOpen(false);
+    setMobileOpen(false);
+  }, [pathname]);
 
   const isHome = pathname === "/";
   const hashHref = (hash: string) => (isHome ? hash : `/${hash}`);
 
-  const navItems: Array<{ href: string; label: string; isRoute?: boolean }> = [
+  const mainNavItems: Array<{ href: string; label: string }> = [
     { href: hashHref("#home"), label: t.home },
     { href: hashHref("#about"), label: t.about },
     { href: hashHref("#activities"), label: t.activities },
     { href: hashHref("#products"), label: t.products },
     { href: hashHref("#sustainability"), label: t.sustainability },
-    { href: "/diagnostic", label: t.diagnostic, isRoute: true },
-    { href: hashHref("#contact"), label: t.contact },
   ];
+
+  const toolNavItems: Array<{ href: string; label: string }> = [
+    { href: "/diagnostic", label: t.diagnostic },
+    { href: "/assistant", label: t.assistant },
+    { href: "/weather", label: t.weather },
+    { href: "/calendar", label: t.calendar },
+  ];
+
+  const isToolActive = toolNavItems.some((item) => pathname === item.href);
+  const isFarmActive = pathname === "/farm";
 
   const isLightHeader = forceLight || scrolled || mobileOpen;
 
@@ -97,33 +124,68 @@ export function Navbar({
         {/* Editorial Inline Navigation */}
         <nav aria-label="Primary" className="hidden lg:block">
           <ul className="flex items-center gap-1 xl:gap-2">
-            {navItems.map((item) => {
-              const isActiveRoute = item.isRoute && pathname === item.href;
-              const linkClassName = `relative inline-flex min-h-11 items-center px-3.5 text-[0.84rem] font-medium tracking-[0.04em] whitespace-nowrap transition-colors duration-200 after:absolute after:inset-x-3.5 after:bottom-2.5 after:h-px after:origin-start after:bg-gold after:transition-transform after:duration-300 hover:after:scale-x-100 ${
-                isActiveRoute ? "after:scale-x-100" : "after:scale-x-0"
-              } ${
-                isLightHeader
+            {mainNavItems.map((item) => {
+              const linkClassName = `relative inline-flex min-h-11 items-center px-3.5 text-[0.84rem] font-medium tracking-[0.04em] whitespace-nowrap transition-colors duration-200 after:absolute after:inset-x-3.5 after:bottom-2.5 after:h-px after:origin-start after:bg-gold after:transition-transform after:duration-300 after:scale-x-0 hover:after:scale-x-100 ${isLightHeader
                   ? "text-forest/85 hover:text-forest"
                   : "text-ivory/90 hover:text-white"
-              }`;
+                }`;
               return (
                 <li key={item.href}>
-                  {item.isRoute ? (
-                    <Link
-                      to={item.href}
-                      aria-current={isActiveRoute ? "page" : undefined}
-                      className={linkClassName}
-                    >
-                      {item.label}
-                    </Link>
-                  ) : (
-                    <a href={item.href} className={linkClassName}>
-                      {item.label}
-                    </a>
-                  )}
+                  <a href={item.href} className={linkClassName}>
+                    {item.label}
+                  </a>
                 </li>
               );
             })}
+
+            {/* Tools Dropdown */}
+            <li ref={toolsRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setToolsOpen((prev) => !prev)}
+                aria-expanded={toolsOpen}
+                aria-haspopup="menu"
+                className={`relative inline-flex min-h-11 cursor-pointer items-center gap-1.5 px-3.5 text-[0.84rem] font-medium tracking-[0.04em] whitespace-nowrap transition-colors duration-200 after:absolute after:inset-x-3.5 after:bottom-2.5 after:h-px after:origin-start after:bg-gold after:transition-transform after:duration-300 hover:after:scale-x-100 ${isToolActive || toolsOpen ? "after:scale-x-100" : "after:scale-x-0"
+                  } ${isLightHeader
+                    ? "text-forest/85 hover:text-forest"
+                    : "text-ivory/90 hover:text-white"
+                  }`}
+              >
+                <span>{t.tools}</span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition-transform duration-200 ${toolsOpen ? "rotate-180" : ""
+                    }`}
+                  aria-hidden="true"
+                />
+              </button>
+
+              {toolsOpen && (
+                <ul
+                  role="menu"
+                  className="absolute start-0 top-full mt-2 min-w-52 rounded-2xl border border-beige bg-ivory/98 p-2 text-forest shadow-[0_14px_38px_-12px_rgba(16,64,39,0.22)] backdrop-blur-md"
+                >
+                  {toolNavItems.map((item) => {
+                    const active = pathname === item.href;
+                    return (
+                      <li key={item.href} role="none">
+                        <Link
+                          to={item.href}
+                          role="menuitem"
+                          aria-current={active ? "page" : undefined}
+                          onClick={() => setToolsOpen(false)}
+                          className={`flex min-h-10 items-center rounded-xl px-3.5 text-[0.84rem] font-medium transition-colors ${active
+                              ? "bg-forest text-ivory"
+                              : "text-forest/85 hover:bg-parchment hover:text-forest"
+                            }`}
+                        >
+                          {item.label}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </li>
           </ul>
         </nav>
 
@@ -160,6 +222,21 @@ export function Navbar({
               );
             })}
           </div>
+
+          <Link
+            to="/farm"
+            aria-current={isFarmActive ? "page" : undefined}
+            className={`hidden min-h-11 items-center rounded-full border px-4 text-xs font-semibold uppercase tracking-[0.12em] whitespace-nowrap transition-all duration-200 sm:inline-flex ${isLightHeader
+                ? isFarmActive
+                  ? "border-forest bg-parchment text-forest"
+                  : "border-forest/25 bg-transparent text-forest hover:border-forest hover:bg-parchment"
+                : isFarmActive
+                  ? "border-gold bg-gold/20 text-ivory"
+                  : "border-white/30 bg-forest-deep/35 text-ivory hover:border-gold hover:bg-forest-deep/60"
+              }`}
+          >
+            {t.farm}
+          </Link>
 
           <a
             href={hashHref("#contact")}
@@ -200,35 +277,56 @@ export function Navbar({
           className="border-t border-beige bg-ivory px-5 py-6 text-forest shadow-xl lg:hidden"
         >
           <ul className="divide-y divide-beige/70">
-            {navItems.map((item, idx) => (
+            {mainNavItems.map((item, idx) => (
               <li key={item.href}>
-                {item.isRoute ? (
-                  <Link
-                    to={item.href}
-                    onClick={() => setMobileOpen(false)}
-                    className="flex min-h-12 items-center justify-between py-2.5 text-base font-medium text-forest transition-colors hover:text-gold-muted"
-                  >
-                    <span>{item.label}</span>
-                    <span className="font-serif text-sm italic text-gold-muted">
-                      0{idx + 1}
-                    </span>
-                  </Link>
-                ) : (
-                  <a
-                    href={item.href}
-                    onClick={() => setMobileOpen(false)}
-                    className="flex min-h-12 items-center justify-between py-2.5 text-base font-medium text-forest transition-colors hover:text-gold-muted"
-                  >
-                    <span>{item.label}</span>
-                    <span className="font-serif text-sm italic text-gold-muted">
-                      0{idx + 1}
-                    </span>
-                  </a>
-                )}
+                <a
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="flex min-h-12 items-center justify-between py-2.5 text-base font-medium text-forest transition-colors hover:text-gold-muted"
+                >
+                  <span>{item.label}</span>
+                  <span className="font-serif text-sm italic text-gold-muted">
+                    0{idx + 1}
+                  </span>
+                </a>
               </li>
             ))}
           </ul>
-          <div className="mt-5 pt-2">
+
+          <div className="mt-4 border-t border-beige/70 pt-4">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-forest/60">
+              {t.tools}
+            </p>
+            <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+              {toolNavItems.map((item) => {
+                const active = pathname === item.href;
+                return (
+                  <li key={item.href}>
+                    <Link
+                      to={item.href}
+                      onClick={() => setMobileOpen(false)}
+                      aria-current={active ? "page" : undefined}
+                      className={`flex min-h-11 items-center rounded-xl px-3.5 text-sm font-medium transition-colors ${active
+                          ? "bg-forest text-ivory"
+                          : "bg-parchment/70 text-forest hover:bg-parchment"
+                        }`}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+
+          <div className="mt-5 flex flex-col gap-2.5 pt-2">
+            <Link
+              to="/farm"
+              onClick={() => setMobileOpen(false)}
+              className="flex min-h-12 w-full items-center justify-center rounded-full border border-forest/25 bg-transparent px-6 text-sm font-semibold tracking-wide text-forest transition-colors hover:border-forest hover:bg-parchment"
+            >
+              {t.farm}
+            </Link>
             <a
               href={hashHref("#contact")}
               onClick={() => setMobileOpen(false)}

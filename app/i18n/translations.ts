@@ -34,7 +34,12 @@ export interface TranslationContent {
     activities: string;
     products: string;
     sustainability: string;
+    tools: string;
     diagnostic: string;
+    assistant: string;
+    weather: string;
+    calendar: string;
+    farm: string;
     contact: string;
     getInTouch: string;
     menuLabel: string;
@@ -47,6 +52,7 @@ export interface TranslationContent {
     subtitle: string;
     primaryCta: string;
     secondaryCta: string;
+    diagnosticCta: string;
     scrollHint: string;
     imageAlt: string;
   };
@@ -203,7 +209,12 @@ export const translations: Record<Language, TranslationContent> = {
       activities: "Activités",
       products: "Produits",
       sustainability: "Durabilité",
+      tools: "Outils",
       diagnostic: "Diagnostic",
+      assistant: "Assistant Vocal",
+      weather: "Météo & Eau",
+      calendar: "Calendrier",
+      farm: "Ma Ferme",
       contact: "Contact",
       getInTouch: "Contactez-nous",
       menuLabel: "Menu",
@@ -217,6 +228,7 @@ export const translations: Record<Language, TranslationContent> = {
         "Naturella valorise les richesses de notre terre à travers une agriculture responsable, des produits authentiques et un engagement durable envers les communautés rurales.",
       primaryCta: "Découvrir Naturella",
       secondaryCta: "Nos Produits",
+      diagnosticCta: "Diagnostiquer une plante",
       scrollHint: "Défiler",
       imageAlt:
         "Vergers en terrasses baignés par la lumière dorée du matin dans les montagnes de l'Atlas au Maroc",
@@ -666,7 +678,12 @@ export const translations: Record<Language, TranslationContent> = {
       activities: "أنشطتنا",
       products: "منتجاتنا",
       sustainability: "الاستدامة",
+      tools: "أدوات",
       diagnostic: "فحص النبات",
+      assistant: "المساعد الصوتي",
+      weather: "الطقس والسقي",
+      calendar: "التقويم الفلاحي",
+      farm: "ضيعتي",
       contact: "تواصل معنا",
       getInTouch: "تواصل معنا",
       menuLabel: "القائمة",
@@ -680,6 +697,7 @@ export const translations: Record<Language, TranslationContent> = {
         "تُثمن ناتوريلا خيرات أرضنا المغربية عبر فلاحة مسؤولة، ومنتجات طبيعية أصيلة، والتزام راسخ بدعم المجتمعات القروية.",
       primaryCta: "اكتشف ناتوريلا",
       secondaryCta: "منتجاتنا",
+      diagnosticCta: "فحص نبتتك مجاناً",
       scrollHint: "تصفح",
       imageAlt:
         "بساتين مدرجة في جبال الأطلس المغربي تغمرها أشعة شمس الصباح الذهبية",
@@ -1123,7 +1141,12 @@ export const translations: Record<Language, TranslationContent> = {
       activities: "Activities",
       products: "Products",
       sustainability: "Sustainability",
+      tools: "Tools",
       diagnostic: "Plant Check",
+      assistant: "Voice Advisor",
+      weather: "Weather & Drip",
+      calendar: "Crop Calendar",
+      farm: "My Farm",
       contact: "Contact",
       getInTouch: "Get in Touch",
       menuLabel: "Menu",
@@ -1137,6 +1160,7 @@ export const translations: Record<Language, TranslationContent> = {
         "Naturella honors the richness of Moroccan soil through responsible farming, authentic terroir products, and an enduring commitment to rural communities.",
       primaryCta: "Discover Naturella",
       secondaryCta: "Our Products",
+      diagnosticCta: "Check Your Plant Free",
       scrollHint: "Scroll",
       imageAlt:
         "Terraced cherry and fruit orchards bathed in warm morning sunlight in the Moroccan Atlas Mountains",

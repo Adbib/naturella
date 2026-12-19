@@ -18,46 +18,80 @@ import type { Route } from "./+types/home";
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const OBJECT_ID_REGEX = /^[a-f0-9]{24}$/i;
 
+export interface LiveImpactMetrics {
+  totalScans: number;
+  totalParcels: number;
+  totalFarmers: number;
+  totalReviewed: number;
+}
+
 export async function loader({ request }: Route.LoaderArgs) {
   const url = new URL(request.url);
   const diagnosisId = url.searchParams.get("diagnosisId")?.trim() || "";
 
-  if (!OBJECT_ID_REGEX.test(diagnosisId) || !isDatabaseConfigured()) {
-    return { diagnosisPrefill: null };
+  let liveMetrics: LiveImpactMetrics | null = null;
+  let diagnosisPrefill: {
+    id: string;
+    lang: string;
+    plantName: string;
+    healthStatus: string;
+    summary: string;
+    darijaSummary: string;
+    problemNames: string;
+  } | null = null;
+
+  if (!isDatabaseConfigured()) {
+    return { diagnosisPrefill, liveMetrics };
   }
 
   try {
-    const row = await prisma.plantDiagnosis.findUnique({
-      where: { id: diagnosisId },
-      select: {
-        id: true,
-        lang: true,
-        plantName: true,
-        healthStatus: true,
-        summary: true,
-        darijaSummary: true,
-        possibleProblems: true,
-      },
-    });
+    const [totalScans, totalParcels, totalFarmers, totalReviewed, prefillRow] =
+      await Promise.all([
+        prisma.plantDiagnosis.count(),
+        prisma.farmParcel.count(),
+        prisma.farmerAccount.count(),
+        prisma.plantDiagnosis.count({
+          where: { reviewStatus: { in: ["reviewed", "resolved"] } },
+        }),
+        OBJECT_ID_REGEX.test(diagnosisId)
+          ? prisma.plantDiagnosis.findUnique({
+              where: { id: diagnosisId },
+              select: {
+                id: true,
+                lang: true,
+                plantName: true,
+                healthStatus: true,
+                summary: true,
+                darijaSummary: true,
+                possibleProblems: true,
+              },
+            })
+          : Promise.resolve(null),
+      ]);
 
-    if (!row) {
-      return { diagnosisPrefill: null };
+    liveMetrics = {
+      totalScans,
+      totalParcels,
+      totalFarmers,
+      totalReviewed,
+    };
+
+    if (prefillRow) {
+      diagnosisPrefill = {
+        id: prefillRow.id,
+        lang: prefillRow.lang,
+        plantName: prefillRow.plantName,
+        healthStatus: prefillRow.healthStatus,
+        summary: prefillRow.summary,
+        darijaSummary: prefillRow.darijaSummary ?? "",
+        problemNames: prefillRow.possibleProblems.map((p) => p.name).join(", "),
+      };
     }
 
-    return {
-      diagnosisPrefill: {
-        id: row.id,
-        lang: row.lang,
-        plantName: row.plantName,
-        healthStatus: row.healthStatus,
-        summary: row.summary,
-        darijaSummary: row.darijaSummary ?? "",
-        problemNames: row.possibleProblems.map((p) => p.name).join(", "),
-      },
-    };
+    return { diagnosisPrefill, liveMetrics };
   } catch (dbError) {
-    console.error("Failed to load diagnosis prefill from MongoDB:", dbError);
-    return { diagnosisPrefill: null };
+    console.error("Failed to load home data from MongoDB:", dbError);
+    return { diagnosisPrefill, liveMetrics };
   }
 }
 
@@ -265,7 +299,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         <ActivitiesSection t={t.activities} />
         <ProductsSection t={t.products} onSelectInquiry={handleSelectInquiry} />
         <SustainabilitySection t={t.sustainability} />
-        <ImpactSection t={t.impact} />
+        <ImpactSection t={t.impact} liveMetrics={loaderData.liveMetrics} />
         <HeritageSection t={t.heritage} onSelectInquiry={handleSelectInquiry} />
         <PartnershipsSection
           t={t.partnerships}

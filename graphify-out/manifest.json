@@ -1,0 +1,262 @@
+{
+  "/Users/yad/Desktop/Projects/naturella/react-router.config.ts": {
+    "mtime": 1796476630.3521655,
+    "ast_hash": "6756d955f9e7bf3eae2817433bf72b26",
+    "semantic_hash": "6756d955f9e7bf3eae2817433bf72b26"
+  },
+  "/Users/yad/Desktop/Projects/naturella/package.json": {
+    "mtime": 1797544291.0795689,
+    "ast_hash": "e7df56b6f191c0dcec0d47707ac0a4a3",
+    "semantic_hash": "e7df56b6f191c0dcec0d47707ac0a4a3"
+  },
+  "/Users/yad/Desktop/Projects/naturella/tsconfig.json": {
+    "mtime": 1796476630.3542314,
+    "ast_hash": "11267f3797774e3032c93a934b1a3bd1",
+    "semantic_hash": "11267f3797774e3032c93a934b1a3bd1"
+  },
+  "/Users/yad/Desktop/Projects/naturella/vite.config.ts": {
+    "mtime": 1796476630.3544886,
+    "ast_hash": "884386922abc8e8141a7ef050ef15af2",
+    "semantic_hash": "884386922abc8e8141a7ef050ef15af2"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/routes.ts": {
+    "mtime": 1797547049.2750864,
+    "ast_hash": "b4255588766c27f009429e0063a770b6",
+    "semantic_hash": "b4255588766c27f009429e0063a770b6"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/root.tsx": {
+    "mtime": 1797432373.271423,
+    "ast_hash": "b306d20c8834e938f3d9250a31a9b464",
+    "semantic_hash": "b306d20c8834e938f3d9250a31a9b464"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/welcome/welcome.tsx": {
+    "mtime": 1796476630.350441,
+    "ast_hash": "a40ce7b82a063e27d92b19171aa6bc92",
+    "semantic_hash": "a40ce7b82a063e27d92b19171aa6bc92"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/components/Navbar.tsx": {
+    "mtime": 1797547049.3235765,
+    "ast_hash": "4cede1ceea3d46e1f3273a893a7f9ab5",
+    "semantic_hash": "4cede1ceea3d46e1f3273a893a7f9ab5"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/components/AboutSection.tsx": {
+    "mtime": 1796498759.4940488,
+    "ast_hash": "15e26c387b42d248498e3402494ef675",
+    "semantic_hash": "15e26c387b42d248498e3402494ef675"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/components/SustainabilitySection.tsx": {
+    "mtime": 1796498790.2818108,
+    "ast_hash": "e2155fd24be2758b3832afe88389929c",
+    "semantic_hash": "e2155fd24be2758b3832afe88389929c"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/components/AdminDashboardView.tsx": {
+    "mtime": 1797543895.017488,
+    "ast_hash": "8ee43b8161af54707a4d772fa0155ce2",
+    "semantic_hash": "8ee43b8161af54707a4d772fa0155ce2"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/components/FarmLedgerView.tsx": {
+    "mtime": 1797539882.1938899,
+    "ast_hash": "1ef01288d257c05bfe2e2eeeddb9a7f7",
+    "semantic_hash": "1ef01288d257c05bfe2e2eeeddb9a7f7"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/components/NaturellaLogo.tsx": {
+    "mtime": 1796477997.0416179,
+    "ast_hash": "ceb50e810990ca65a44f41a1188b3ec2",
+    "semantic_hash": "ceb50e810990ca65a44f41a1188b3ec2"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/components/ProductsSection.tsx": {
+    "mtime": 1796511728.5162055,
+    "ast_hash": "7d75d562923e2d1709c85cc5cb6c29cc",
+    "semantic_hash": "7d75d562923e2d1709c85cc5cb6c29cc"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/components/ActivitiesSection.tsx": {
+    "mtime": 1796498759.5125566,
+    "ast_hash": "b6ae74b1d6889a05e94a35a7398ebcb0",
+    "semantic_hash": "b6ae74b1d6889a05e94a35a7398ebcb0"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/components/HeritageSection.tsx": {
+    "mtime": 1796498835.984983,
+    "ast_hash": "fb09a5a744b882f6554ba6b56f193298",
+    "semantic_hash": "fb09a5a744b882f6554ba6b56f193298"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/components/PlantDiagnosticView.tsx": {
+    "mtime": 1797543895.1037319,
+    "ast_hash": "140bb7b6dfccd546bcc59a82d70f542c",
+    "semantic_hash": "140bb7b6dfccd546bcc59a82d70f542c"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/components/HeroSection.tsx": {
+    "mtime": 1797537421.2886446,
+    "ast_hash": "17373535d9ef1cf8e646e5b0eeae6b5e",
+    "semantic_hash": "17373535d9ef1cf8e646e5b0eeae6b5e"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/components/ContactFooterSection.tsx": {
+    "mtime": 1797547049.3455145,
+    "ast_hash": "e91d524ce410859fbec0bd3d4bed3a83",
+    "semantic_hash": "e91d524ce410859fbec0bd3d4bed3a83"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/components/PartnershipsSection.tsx": {
+    "mtime": 1796498835.9964147,
+    "ast_hash": "a216c068f41d619b2da1bc1cf9048900",
+    "semantic_hash": "a216c068f41d619b2da1bc1cf9048900"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/components/MotionPrimitives.tsx": {
+    "mtime": 1796477309.987216,
+    "ast_hash": "ca56fd3e2e56a24823a24cbb737ce244",
+    "semantic_hash": "ca56fd3e2e56a24823a24cbb737ce244"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/components/ImpactSection.tsx": {
+    "mtime": 1797543935.0800078,
+    "ast_hash": "9d8ca9856f75d715c6a92e691e6e8cb9",
+    "semantic_hash": "9d8ca9856f75d715c6a92e691e6e8cb9"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/components/WeatherIrrigationView.tsx": {
+    "mtime": 1797542372.1475675,
+    "ast_hash": "899df8e137338088d9d81dd097f913ca",
+    "semantic_hash": "899df8e137338088d9d81dd097f913ca"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/lib/admin-auth.server.ts": {
+    "mtime": 1797538751.387407,
+    "ast_hash": "69d6aa4eb2a8f6e7ada57a14ba295d94",
+    "semantic_hash": "69d6aa4eb2a8f6e7ada57a14ba295d94"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/lib/farmer-session.server.ts": {
+    "mtime": 1797539823.5657423,
+    "ast_hash": "17dcb86678e0f31c9379e3fae6c9b18c",
+    "semantic_hash": "17dcb86678e0f31c9379e3fae6c9b18c"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/lib/weather-irrigation.server.ts": {
+    "mtime": 1797537762.3831189,
+    "ast_hash": "3b02ad381a0098c0957c99544147b472",
+    "semantic_hash": "3b02ad381a0098c0957c99544147b472"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/lib/email.server.ts": {
+    "mtime": 1796570321.1293418,
+    "ast_hash": "122fe5fcb16f5566194e6bb6a872339b",
+    "semantic_hash": "122fe5fcb16f5566194e6bb6a872339b"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/lib/plant-diagnosis.server.ts": {
+    "mtime": 1797432348.3158255,
+    "ast_hash": "35ff83086aa61b4110081ab343d85c72",
+    "semantic_hash": "35ff83086aa61b4110081ab343d85c72"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/lib/db.server.ts": {
+    "mtime": 1797431726.4269385,
+    "ast_hash": "4e8634e9fcd70b630458a973db4c47a6",
+    "semantic_hash": "4e8634e9fcd70b630458a973db4c47a6"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/lib/pest-alerts.server.ts": {
+    "mtime": 1797539823.5939574,
+    "ast_hash": "e6cf79705799191daf5244a659ff3d17",
+    "semantic_hash": "e6cf79705799191daf5244a659ff3d17"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/i18n/diagnostic.ts": {
+    "mtime": 1797538375.816505,
+    "ast_hash": "9de712809a392c42231714f248356872",
+    "semantic_hash": "9de712809a392c42231714f248356872"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/i18n/weather.ts": {
+    "mtime": 1797541458.404488,
+    "ast_hash": "13ff2d1bd7130facb84fb46f2c110668",
+    "semantic_hash": "13ff2d1bd7130facb84fb46f2c110668"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/i18n/translations.ts": {
+    "mtime": 1797547049.2980628,
+    "ast_hash": "3dccc175a710983444225e560d1f5132",
+    "semantic_hash": "3dccc175a710983444225e560d1f5132"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/i18n/farm.ts": {
+    "mtime": 1797539882.1731036,
+    "ast_hash": "36e5cc98169f872b19c56acbccb73450",
+    "semantic_hash": "36e5cc98169f872b19c56acbccb73450"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/routes/farm.tsx": {
+    "mtime": 1797539882.244132,
+    "ast_hash": "19ff461e22880ccb977b7e05f8b953e7",
+    "semantic_hash": "19ff461e22880ccb977b7e05f8b953e7"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/routes/api.morocco-places.ts": {
+    "mtime": 1797537762.4095576,
+    "ast_hash": "f3f11ec8b0b8fba2c27bbe3f08991c05",
+    "semantic_hash": "f3f11ec8b0b8fba2c27bbe3f08991c05"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/routes/diagnostic.tsx": {
+    "mtime": 1797543907.9382107,
+    "ast_hash": "a1bb81d16e69eb698b82e6fea5792097",
+    "semantic_hash": "a1bb81d16e69eb698b82e6fea5792097"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/routes/home.tsx": {
+    "mtime": 1797543935.0522869,
+    "ast_hash": "86d393567f91af94ac5c1835d73c923b",
+    "semantic_hash": "86d393567f91af94ac5c1835d73c923b"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/routes/weather.tsx": {
+    "mtime": 1797539892.949156,
+    "ast_hash": "6fdcb424738128c7437d68776f4478b9",
+    "semantic_hash": "6fdcb424738128c7437d68776f4478b9"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/routes/admin.tsx": {
+    "mtime": 1797543882.967716,
+    "ast_hash": "d8f12f4f1e64910ec33c49fbc763dad2",
+    "semantic_hash": "d8f12f4f1e64910ec33c49fbc763dad2"
+  },
+  "/Users/yad/Desktop/Projects/naturella/public/sw.js": {
+    "mtime": 1797547049.3750274,
+    "ast_hash": "e69deab21ab6cf22cf2d349cd283a44c",
+    "semantic_hash": "e69deab21ab6cf22cf2d349cd283a44c"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/components/VoiceAssistantView.tsx": {
+    "mtime": 1797546964.9215667,
+    "ast_hash": "400218479a130199ed9e7aa419316b42",
+    "semantic_hash": "400218479a130199ed9e7aa419316b42"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/components/CropCalendarView.tsx": {
+    "mtime": 1797542402.43091,
+    "ast_hash": "07f19f58775b0b88dd219591d12dedf1",
+    "semantic_hash": "07f19f58775b0b88dd219591d12dedf1"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/lib/voice-assistant.server.ts": {
+    "mtime": 1797546900.9153094,
+    "ast_hash": "78b7a8d80c326feba07000424eb1c9ee",
+    "semantic_hash": "78b7a8d80c326feba07000424eb1c9ee"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/lib/notifications.server.ts": {
+    "mtime": 1797544832.8498151,
+    "ast_hash": "223c721eccafd8b6d32810e1c8d940f5",
+    "semantic_hash": "223c721eccafd8b6d32810e1c8d940f5"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/i18n/calendar.ts": {
+    "mtime": 1797542402.3964922,
+    "ast_hash": "eaf3ffd1b1f87da8652042c8a06b1a7d",
+    "semantic_hash": "eaf3ffd1b1f87da8652042c8a06b1a7d"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/i18n/assistant.ts": {
+    "mtime": 1797546964.8994963,
+    "ast_hash": "d6c70b1ea8134f39bbb168f22a37acec",
+    "semantic_hash": "d6c70b1ea8134f39bbb168f22a37acec"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/routes/assistant.tsx": {
+    "mtime": 1797547049.2457068,
+    "ast_hash": "b341d5caa16dfad5a741f7bb00721505",
+    "semantic_hash": "b341d5caa16dfad5a741f7bb00721505"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/routes/calendar.tsx": {
+    "mtime": 1797542402.4532251,
+    "ast_hash": "4ce6c82a22fd7dad18ae10681570ba73",
+    "semantic_hash": "4ce6c82a22fd7dad18ae10681570ba73"
+  },
+  "/Users/yad/Desktop/Projects/naturella/app/routes/api.push-subscribe.ts": {
+    "mtime": 1797543708.6219337,
+    "ast_hash": "3ec61e9ae1bd501a244f7631b4caa4cb",
+    "semantic_hash": "3ec61e9ae1bd501a244f7631b4caa4cb"
+  },
+  "/Users/yad/Desktop/Projects/naturella/tests/smoke.test.ts": {
+    "mtime": 1797547049.3977454,
+    "ast_hash": "9b2eee2e40e60cf3924bc3a090fc2f47",
+    "semantic_hash": "9b2eee2e40e60cf3924bc3a090fc2f47"
+  },
+  "/Users/yad/Desktop/Projects/naturella/scripts/backup-mongodb.mjs": {
+    "mtime": 1797544291.0402567,
+    "ast_hash": "9c7f5278b0ae3814df7865b95114e161",
+    "semantic_hash": "9c7f5278b0ae3814df7865b95114e161"
+  }
+}

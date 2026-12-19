@@ -9,6 +9,7 @@ export interface DiagnosticCopy {
   headline: string;
   subtitle: string;
   backHome: string;
+  goToWeather: string;
   tipsTitle: string;
   tips: string[];
   captureSectionTitle: string;
@@ -67,6 +68,8 @@ export interface DiagnosticCopy {
     likelihoodLabels: Record<"high" | "medium" | "low", string>;
     confidencePrefix: string;
     providerPrefix: string;
+    agronomistReviewTitle: string;
+    reviewedByPrefix: string;
   };
   followUp: {
     title: string;
@@ -110,6 +113,7 @@ export const diagnosticCopy: Record<Language, DiagnosticCopy> = {
     subtitle:
       "صوّر الورقة أو الثمرة أو الجذع المصاب للحصول على تشخيص أولي سريع ونصائح عملية بالعربية والدارجة المغربية، مع إمكانية الاستماع صوتياً.",
     backHome: "العودة للرئيسية",
+    goToWeather: "الطقس والسقي بالتنقيط",
     tipsTitle: "باش يكون الفحص دقيق:",
     tips: [
       "قرّب الكاميرا مزيان للورقة أو البلاصة اللي فيها المشكل.",
@@ -222,6 +226,8 @@ export const diagnosticCopy: Record<Language, DiagnosticCopy> = {
       },
       confidencePrefix: "درجة الدقة:",
       providerPrefix: "تم التحليل عبر:",
+      agronomistReviewTitle: "توصية المهندس الفلاحي (ناتوريلا)",
+      reviewedByPrefix: "بإشراف:",
     },
     followUp: {
       title: "سؤال متابعة حول نفس الصورة",
@@ -268,6 +274,7 @@ export const diagnosticCopy: Record<Language, DiagnosticCopy> = {
     subtitle:
       "Prenez en photo une feuille, un fruit ou une branche pour obtenir un pré-diagnostic rapide, des gestes durables adaptés au Maroc et une lecture audio.",
     backHome: "Retour à l'accueil",
+    goToWeather: "Météo & Irrigation",
     tipsTitle: "Pour une analyse plus fiable :",
     tips: [
       "Approchez la caméra de la zone touchée (feuille, fruit ou rameau).",
@@ -382,6 +389,8 @@ export const diagnosticCopy: Record<Language, DiagnosticCopy> = {
       },
       confidencePrefix: "Fiabilité :",
       providerPrefix: "Modèle :",
+      agronomistReviewTitle: "Avis officiel de l'agronome Naturella",
+      reviewedByPrefix: "Validé par :",
     },
     followUp: {
       title: "Question de suivi sur cette photo",
@@ -429,6 +438,7 @@ export const diagnosticCopy: Record<Language, DiagnosticCopy> = {
     subtitle:
       "Snap a close-up photo of an affected leaf, fruit, or branch for an instant pre-diagnosis, sustainable care steps tailored to Morocco, and audio playback.",
     backHome: "Back to home",
+    goToWeather: "Weather & Drip Guide",
     tipsTitle: "Tips for an accurate scan:",
     tips: [
       "Move close to the affected leaf, fruit, or twig.",
@@ -541,6 +551,8 @@ export const diagnosticCopy: Record<Language, DiagnosticCopy> = {
       },
       confidencePrefix: "Confidence:",
       providerPrefix: "Analyzed with:",
+      agronomistReviewTitle: "Official Naturella Agronomist Review",
+      reviewedByPrefix: "Reviewed by:",
     },
     followUp: {
       title: "Follow-up Q&A on this scan",
