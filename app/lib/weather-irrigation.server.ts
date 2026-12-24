@@ -1,11 +1,21 @@
-export type WeatherLang = "ar" | "fr" | "en";
+import {
+  MOROCCAN_REGIONS,
+  resolveCanonicalRegionId,
+  type MoroccanRegionCoords,
+  type MoroccanRegionId,
+} from "./morocco-regions";
+import {
+  IRRIGATION_MODIFIERS,
+  normalizeIrrigationType,
+  normalizeSoilType,
+  SOIL_MODIFIERS,
+  type IrrigationSystemType,
+  type SoilType,
+} from "./parcel-agronomy";
 
-export type MoroccanRegionId =
-  | "atlas"
-  | "saiss_fez"
-  | "gharb_loukkos"
-  | "souss_haouz"
-  | "oriental_oasis";
+export { MOROCCAN_REGIONS, type MoroccanRegionCoords, type MoroccanRegionId };
+
+export type WeatherLang = "ar" | "fr" | "en";
 
 export type CropIrrigationId =
   | "olive"
@@ -15,20 +25,6 @@ export type CropIrrigationId =
   | "fig_pomegranate"
   | "tomato_veg"
   | "cereals";
-
-export interface MoroccanRegionCoords {
-  id: MoroccanRegionId;
-  latitude: number;
-  longitude: number;
-}
-
-export const MOROCCAN_REGIONS: MoroccanRegionCoords[] = [
-  { id: "atlas", latitude: 31.174, longitude: -8.075 }, // Ouirgane / Al Haouz
-  { id: "saiss_fez", latitude: 34.033, longitude: -5.0 }, // Fez / Meknes / Saiss
-  { id: "gharb_loukkos", latitude: 34.261, longitude: -6.58 }, // Kenitra / Gharb
-  { id: "souss_haouz", latitude: 30.427, longitude: -9.598 }, // Agadir / Souss-Massa
-  { id: "oriental_oasis", latitude: 31.931, longitude: -4.424 }, // Errachidia / Tafilalet
-];
 
 export type FieldAlertLevel =
   | "good_to_spray"
@@ -50,11 +46,15 @@ export interface DailyForecastItem {
 
 export interface IrrigationPlan {
   cropId: CropIrrigationId;
+  soilType: SoilType;
+  irrigationType: IrrigationSystemType;
+  isRainfed: boolean;
+  dripSavingsPercent: number;
   /** Liters per tree/day (orchards) or liters per m2/day (vegetables/cereals) */
   baseAmountPerUnit: number;
   adjustedAmountPerUnit: number;
   unitType: "tree" | "m2";
-  /** Recommended days between drip runs */
+  /** Recommended days between irrigation runs */
   intervalDays: number;
   skipDueToRain: boolean;
   heatBoostApplied: boolean;
@@ -66,6 +66,7 @@ export interface WeatherCompanionData {
   locationName?: string;
   latitude: number;
   longitude: number;
+  isExactGps?: boolean;
   cropId: CropIrrigationId;
   fetchedAt: string;
   isLive: boolean;
@@ -106,16 +107,7 @@ const weatherCache = new Map<
 >();
 
 export function normalizeRegionId(raw?: string | null): MoroccanRegionId {
-  if (
-    raw === "atlas" ||
-    raw === "saiss_fez" ||
-    raw === "gharb_loukkos" ||
-    raw === "souss_haouz" ||
-    raw === "oriental_oasis"
-  ) {
-    return raw;
-  }
-  return "atlas";
+  return resolveCanonicalRegionId(raw);
 }
 
 export function normalizeCropId(raw?: string | null): CropIrrigationId {
@@ -175,31 +167,45 @@ const CROP_BASE_DRIP: Record<
   cereals: { baseLiters: 4, unitType: "m2", defaultIntervalDays: 6 },
 };
 
-function computeIrrigationPlan(
+export function computeIrrigationPlan(
   cropId: CropIrrigationId,
-  today: DailyForecastItem | undefined
+  today: DailyForecastItem | undefined,
+  agronomy?: {
+    soilType?: SoilType | string | null;
+    irrigationType?: IrrigationSystemType | string | null;
+  }
 ): IrrigationPlan {
   const cfg = CROP_BASE_DRIP[cropId];
+  const soilType = normalizeSoilType(agronomy?.soilType);
+  const irrigationType = normalizeIrrigationType(agronomy?.irrigationType);
+  const soilMod = SOIL_MODIFIERS[soilType];
+  const sysMod = IRRIGATION_MODIFIERS[irrigationType];
+  const isRainfed = irrigationType === "rainfed";
+
   const rainMm = today?.rainMm ?? 0;
   const et0 = today?.et0Mm ?? 4.2;
   const tempMax = today?.tempMax ?? 24;
 
   const skipDueToRain = rainMm >= 8;
-  const heatBoostApplied = tempMax >= 33 || et0 >= 6;
+  const heatBoostApplied = !isRainfed && (tempMax >= 33 || et0 >= 6);
 
-  // Scale base water need gently around baseline Moroccan ET0 (~4.5 mm/day)
+  // Scale base water need around baseline Moroccan ET0 (~4.5 mm/day), soil & system
   const etFactor = Math.min(1.35, Math.max(0.75, et0 / 4.5));
-  const adjustedAmountPerUnit = skipDueToRain
-    ? 0
-    : Math.max(1, Math.round(cfg.baseLiters * etFactor));
+  const rawAdjusted =
+    cfg.baseLiters * etFactor * soilMod.volumeFactor * sysMod.waterFactor;
+  const adjustedAmountPerUnit =
+    isRainfed || skipDueToRain ? 0 : Math.max(1, Math.round(rawAdjusted));
 
-  const intervalDays =
-    heatBoostApplied && cfg.defaultIntervalDays > 1
-      ? cfg.defaultIntervalDays - 1
-      : cfg.defaultIntervalDays;
+  const baseInterval = cfg.defaultIntervalDays + soilMod.intervalDeltaDays;
+  const heatAdjusted = heatBoostApplied ? baseInterval - 1 : baseInterval;
+  const intervalDays = Math.max(1, Math.min(10, heatAdjusted));
 
   return {
     cropId,
+    soilType,
+    irrigationType,
+    isRainfed,
+    dripSavingsPercent: sysMod.savingsIfDripPercent,
     baseAmountPerUnit: cfg.baseLiters,
     adjustedAmountPerUnit,
     unitType: cfg.unitType,
@@ -265,7 +271,11 @@ export interface CustomLocationInput {
 export async function getWeatherCompanionData(
   regionId: MoroccanRegionId,
   cropId: CropIrrigationId,
-  customLocation?: CustomLocationInput
+  customLocation?: CustomLocationInput,
+  agronomy?: {
+    soilType?: SoilType | string | null;
+    irrigationType?: IrrigationSystemType | string | null;
+  }
 ): Promise<WeatherCompanionData> {
   const coords =
     MOROCCAN_REGIONS.find((r) => r.id === regionId) ?? MOROCCAN_REGIONS[0];
@@ -327,6 +337,7 @@ export async function getWeatherCompanionData(
     locationName: customLocation?.name,
     latitude: targetLat,
     longitude: targetLon,
+    isExactGps: Boolean(customLocation),
     cropId,
     fetchedAt: new Date().toISOString(),
     isLive,
@@ -339,6 +350,6 @@ export async function getWeatherCompanionData(
     primaryAlert: todayCheck.primary,
     alerts: todayCheck.all,
     daily,
-    irrigation: computeIrrigationPlan(cropId, today),
+    irrigation: computeIrrigationPlan(cropId, today, agronomy),
   };
 }

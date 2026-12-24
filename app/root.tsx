@@ -9,6 +9,7 @@ import {
 } from "react-router";
 
 import type { Route } from "./+types/root";
+import { flushOfflineQueue } from "./lib/offline-queue.client";
 import "./app.css";
 
 export const links: Route.LinksFunction = () => [
@@ -61,6 +62,14 @@ export default function App() {
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => undefined);
     }
+    if (navigator.onLine) {
+      void flushOfflineQueue();
+    }
+    const handleOnline = () => {
+      void flushOfflineQueue();
+    };
+    window.addEventListener("online", handleOnline);
+    return () => window.removeEventListener("online", handleOnline);
   }, []);
 
   return <Outlet />;

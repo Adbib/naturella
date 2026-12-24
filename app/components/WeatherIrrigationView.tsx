@@ -30,21 +30,42 @@ import type {
 } from "../lib/weather-irrigation.server";
 import type { MoroccoPlaceResult } from "../routes/api.morocco-places";
 
+import {
+  MOROCCO_REGION_IDS,
+  MOROCCO_REGION_LABELS,
+  MOROCCO_REGION_NOTES,
+  MOROCCO_REGION_SHORT_LABELS,
+} from "../lib/morocco-regions";
+import {
+  IRRIGATION_TYPES,
+  parcelAgronomyCopy,
+  SOIL_TYPES,
+  type IrrigationSystemType,
+  type SoilType,
+} from "../lib/parcel-agronomy";
 import type { RegionalPestAlert } from "../lib/pest-alerts.server";
+
+interface WeatherParcelOption {
+  id: string;
+  name: string;
+  cropType: string;
+  region: string | null;
+  locationName: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  soilType?: string | null;
+  irrigationType?: string | null;
+}
 
 interface WeatherIrrigationViewProps {
   lang: Language;
   weather: WeatherCompanionData;
   pestAlerts?: RegionalPestAlert[];
+  parcels?: WeatherParcelOption[];
+  activeParcelId?: string | null;
 }
 
-const REGION_ORDER: MoroccanRegionId[] = [
-  "atlas",
-  "saiss_fez",
-  "gharb_loukkos",
-  "souss_haouz",
-  "oriental_oasis",
-];
+const REGION_ORDER: MoroccanRegionId[] = [...MOROCCO_REGION_IDS];
 
 const CROP_ORDER: CropIrrigationId[] = [
   "olive",
@@ -106,8 +127,11 @@ export function WeatherIrrigationView({
   lang,
   weather,
   pestAlerts = [],
+  parcels = [],
+  activeParcelId = null,
 }: WeatherIrrigationViewProps) {
   const t = weatherCopy[lang];
+  const at = parcelAgronomyCopy[lang];
   const formId = useId();
   const submit = useSubmit();
   const comboboxRef = useRef<HTMLDivElement>(null);
@@ -128,7 +152,7 @@ export function WeatherIrrigationView({
       : null
   );
   const [searchQuery, setSearchQuery] = useState<string>(
-    weather.locationName || t.regions[weather.regionId].name
+    weather.locationName || MOROCCO_REGION_LABELS[weather.regionId][lang]
   );
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [places, setPlaces] = useState<MoroccoPlaceResult[]>([]);
@@ -147,7 +171,7 @@ export function WeatherIrrigationView({
       setSearchQuery(weather.locationName);
     } else {
       setSelectedPlace(null);
-      setSearchQuery(t.regions[weather.regionId].name);
+      setSearchQuery(MOROCCO_REGION_LABELS[weather.regionId][lang]);
     }
   }, [
     weather.regionId,
@@ -155,7 +179,7 @@ export function WeatherIrrigationView({
     weather.locationName,
     weather.latitude,
     weather.longitude,
-    t.regions,
+    lang,
   ]);
 
   useEffect(() => {
@@ -219,7 +243,7 @@ export function WeatherIrrigationView({
   const handleSelectQuickRegion = (regionId: MoroccanRegionId) => {
     setRegion(regionId);
     setSelectedPlace(null);
-    setSearchQuery(t.regions[regionId].name);
+    setSearchQuery(MOROCCO_REGION_LABELS[regionId][lang]);
     setDropdownOpen(false);
 
     const params = new URLSearchParams();
@@ -239,6 +263,26 @@ export function WeatherIrrigationView({
       params.set("region", region);
     }
     params.set("crop", nextCrop);
+    params.set("soil", weather.irrigation.soilType);
+    params.set("irrigation", weather.irrigation.irrigationType);
+    submit(params, { method: "get" });
+  };
+
+  const handleAgronomyChange = (
+    nextSoil: SoilType,
+    nextSystem: IrrigationSystemType
+  ) => {
+    const params = new URLSearchParams();
+    if (selectedPlace) {
+      params.set("lat", String(selectedPlace.latitude));
+      params.set("lon", String(selectedPlace.longitude));
+      params.set("location", selectedPlace.name);
+    } else {
+      params.set("region", region);
+    }
+    params.set("crop", crop);
+    params.set("soil", nextSoil);
+    params.set("irrigation", nextSystem);
     submit(params, { method: "get" });
   };
 
@@ -324,6 +368,32 @@ export function WeatherIrrigationView({
             {t.subtitle}
           </p>
 
+          {parcels.length > 0 && (
+            <div className="mt-5 flex flex-wrap items-center gap-2">
+              <Sprout className="h-4 w-4 text-gold-muted" aria-hidden="true" />
+              {parcels.map((parcel) => {
+                const isActive = activeParcelId === parcel.id;
+                const href = `/weather?parcelId=${encodeURIComponent(parcel.id)}&crop=${encodeURIComponent(parcel.cropType)}&region=${encodeURIComponent(parcel.region || "")}${parcel.locationName ? `&location=${encodeURIComponent(parcel.locationName)}` : ""}${parcel.latitude != null && parcel.longitude != null ? `&lat=${parcel.latitude}&lon=${parcel.longitude}` : ""}&soil=${encodeURIComponent(parcel.soilType || "loam")}&irrigation=${encodeURIComponent(parcel.irrigationType || "drip")}`;
+                return (
+                  <Link
+                    key={parcel.id}
+                    to={href}
+                    className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+                      isActive
+                        ? "border-forest bg-forest text-ivory"
+                        : "border-beige bg-white text-earth hover:border-gold"
+                    }`}
+                  >
+                    <span>{parcel.name}</span>
+                    {parcel.latitude != null && parcel.longitude != null && (
+                      <MapPin className="h-3 w-3 opacity-80" aria-hidden="true" />
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+
           {(!isOnline || !weather.isLive) && (
             <div
               role="status"
@@ -374,7 +444,7 @@ export function WeatherIrrigationView({
                   onFocus={() => {
                     setDropdownOpen(true);
                     if (
-                      searchQuery === t.regions[region].name ||
+                      searchQuery === MOROCCO_REGION_LABELS[region][lang] ||
                       searchQuery === selectedPlace?.name
                     ) {
                       setSearchQuery("");
@@ -500,16 +570,65 @@ export function WeatherIrrigationView({
                       : "border-beige bg-ivory text-earth hover:border-gold"
                   }`}
                 >
-                  {t.regions[id].name}
+                  {MOROCCO_REGION_SHORT_LABELS[id][lang]}
                 </button>
               );
             })}
           </div>
 
+          <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-beige/60 pt-3">
+            <label className="flex items-center gap-2 text-xs font-semibold text-earth">
+              <span>{at.soilLabel}:</span>
+              <select
+                value={weather.irrigation.soilType}
+                onChange={(e) =>
+                  handleAgronomyChange(
+                    e.target.value as SoilType,
+                    weather.irrigation.irrigationType
+                  )
+                }
+                className="min-h-9 rounded-xl border border-beige bg-ivory px-2.5 py-1 text-xs font-semibold text-forest"
+              >
+                {SOIL_TYPES.map((s) => (
+                  <option key={s} value={s}>
+                    {at.soils[s]}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="flex items-center gap-2 text-xs font-semibold text-earth">
+              <span>{at.irrigationLabel}:</span>
+              <select
+                value={weather.irrigation.irrigationType}
+                onChange={(e) =>
+                  handleAgronomyChange(
+                    weather.irrigation.soilType,
+                    e.target.value as IrrigationSystemType
+                  )
+                }
+                className="min-h-9 rounded-xl border border-beige bg-ivory px-2.5 py-1 text-xs font-semibold text-forest"
+              >
+                {IRRIGATION_TYPES.map((sys) => (
+                  <option key={sys} value={sys}>
+                    {at.systems[sys]}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            {weather.isExactGps && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-900">
+                <MapPin className="h-3 w-3" aria-hidden="true" />
+                <span>{at.exactGpsBadge}</span>
+              </span>
+            )}
+          </div>
+
           <p className="mt-2.5 text-xs text-olive">
             {weather.locationName
               ? `${weather.locationName} (${weather.latitude.toFixed(2)}°, ${weather.longitude.toFixed(2)}°)`
-              : t.regions[weather.regionId].note}
+              : MOROCCO_REGION_NOTES[weather.regionId][lang]}
           </p>
         </Form>
 
@@ -671,6 +790,22 @@ export function WeatherIrrigationView({
                   </dd>
                 </div>
               </dl>
+
+              {(weather.irrigation.isRainfed ||
+                weather.irrigation.dripSavingsPercent > 0) && (
+                <div className="mt-4 space-y-2">
+                  {weather.irrigation.isRainfed && (
+                    <p className="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs leading-relaxed text-amber-950">
+                      {at.rainfedNote}
+                    </p>
+                  )}
+                  {weather.irrigation.dripSavingsPercent > 0 && (
+                    <p className="rounded-xl border border-emerald-300 bg-emerald-50 px-3.5 py-2.5 text-xs leading-relaxed text-emerald-950">
+                      💧 {at.dripSavingsNote(weather.irrigation.dripSavingsPercent)}
+                    </p>
+                  )}
+                </div>
+              )}
 
               <div className="mt-5 rounded-xl border border-gold/40 bg-parchment/60 p-4">
                 <div className="flex items-start gap-2.5">

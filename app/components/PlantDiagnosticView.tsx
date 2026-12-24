@@ -29,6 +29,13 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Link, useFetcher, useNavigate } from "react-router";
 import { diagnosticCopy } from "../i18n/diagnostic";
 import type { Language } from "../i18n/translations";
+import { PUBLIC_AI_LABEL } from "../lib/ai-metrics";
+import {
+  enqueueOfflineAction,
+  flushOfflineQueue,
+  getOfflineQueueCount,
+  OFFLINE_QUEUE_EVENT,
+} from "../lib/offline-queue.client";
 import { speakTextAloud, stopSpeechAloud } from "../lib/speech.client";
 import type {
   PlantDiagnosisResult,
@@ -40,6 +47,7 @@ export interface SavedPlantScan {
   id: string;
   createdAt: string;
   lang: Language;
+  parcelId?: string | null;
   thumbnailDataUrl: string;
   imageDataUrl?: string;
   agronomistNote?: string | null;
@@ -48,9 +56,18 @@ export interface SavedPlantScan {
   result: PlantDiagnosisResult;
 }
 
+export interface DiagnosticParcelOption {
+  id: string;
+  name: string;
+  cropType: string;
+  region: string | null;
+  locationName: string | null;
+}
+
 export interface DiagnosticInitialContext {
   cropType: string;
   region: string;
+  parcelId?: string;
   lat: string;
   lon: string;
   location: string;
@@ -59,6 +76,7 @@ export interface DiagnosticInitialContext {
 interface PlantDiagnosticViewProps {
   lang: Language;
   scans: SavedPlantScan[];
+  parcels?: DiagnosticParcelOption[];
   dbConfigured: boolean;
   whatsappPhone: string | null;
   vapidPublicKey?: string | null;
@@ -187,6 +205,7 @@ async function compressImageBlob(source: Blob): Promise<PreparedImage> {
 export function PlantDiagnosticView({
   lang,
   scans,
+  parcels = [],
   dbConfigured,
   whatsappPhone,
   vapidPublicKey,
@@ -206,7 +225,10 @@ export function PlantDiagnosticView({
   const [cropType, setCropType] = useState(initialContext?.cropType ?? "");
   const [plantPart, setPlantPart] = useState("leaf");
   const [region, setRegion] = useState(initialContext?.region ?? "");
+  const [parcelId, setParcelId] = useState(initialContext?.parcelId ?? "");
   const [farmerNote, setFarmerNote] = useState("");
+  const [queuedCount, setQueuedCount] = useState(0);
+  const [offlineQueuedNotice, setOfflineQueuedNotice] = useState(false);
 
   const [liveCameraOpen, setLiveCameraOpen] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
@@ -471,12 +493,47 @@ export function PlantDiagnosticView({
     await processSelectedFile(file);
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  useEffect(() => {
+    void getOfflineQueueCount().then(setQueuedCount);
+    const onQueueChanged = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ count?: number }>).detail;
+      if (typeof detail?.count === "number") {
+        setQueuedCount(detail.count);
+      } else {
+        void getOfflineQueueCount().then(setQueuedCount);
+      }
+    };
+    window.addEventListener(OFFLINE_QUEUE_EVENT, onQueueChanged);
+    return () => window.removeEventListener(OFFLINE_QUEUE_EVENT, onQueueChanged);
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setClientError(null);
+    setOfflineQueuedNotice(false);
 
     if (!preparedImage) {
       setClientError(t.noImageError);
+      return;
+    }
+
+    const resolvedRegion = region || initialContext?.location || "";
+
+    if (!isOnline || (typeof navigator !== "undefined" && !navigator.onLine)) {
+      await enqueueOfflineAction({
+        kind: "diagnostic_analyze",
+        imageBlob: preparedImage.blob,
+        thumbnailDataUrl: preparedImage.thumbnailDataUrl,
+        lang,
+        cropType,
+        plantPart,
+        region: resolvedRegion,
+        parcelId,
+        farmerNote: farmerNote.trim(),
+      });
+      setOfflineQueuedNotice(true);
+      setPreparedImage(null);
+      setFarmerNote("");
       return;
     }
 
@@ -487,7 +544,10 @@ export function PlantDiagnosticView({
     formData.append("lang", lang);
     formData.append("cropType", cropType);
     formData.append("plantPart", plantPart);
-    formData.append("region", region || initialContext?.location || "");
+    formData.append("region", resolvedRegion);
+    if (parcelId) {
+      formData.append("parcelId", parcelId);
+    }
     formData.append("farmerNote", farmerNote.trim());
 
     fetcher.submit(formData, {
@@ -597,7 +657,10 @@ export function PlantDiagnosticView({
       const res = await fetch("/api/push-subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(subscription.toJSON()),
+        body: JSON.stringify({
+          ...subscription.toJSON(),
+          region: region || initialContext?.region || undefined,
+        }),
       });
 
       if (res.ok) {
@@ -1020,6 +1083,49 @@ export function PlantDiagnosticView({
                   {t.contextFieldsetLegend}
                 </legend>
 
+                {parcels.length > 0 && (
+                  <div>
+                    <label
+                      htmlFor={`${formId}-parcel`}
+                      className="mb-1.5 block text-xs font-semibold text-earth"
+                    >
+                      {lang === "ar"
+                        ? "ربط بقطعة فلاحية (اختياري)"
+                        : lang === "fr"
+                          ? "Lier à une parcelle (optionnel)"
+                          : "Link to farm parcel (optional)"}
+                    </label>
+                    <select
+                      id={`${formId}-parcel`}
+                      name="parcelId"
+                      value={parcelId}
+                      onChange={(e) => {
+                        const nextId = e.target.value;
+                        setParcelId(nextId);
+                        const match = parcels.find((p) => p.id === nextId);
+                        if (match) {
+                          if (match.cropType) setCropType(match.cropType);
+                          if (match.region) setRegion(match.region);
+                        }
+                      }}
+                      className="min-h-12 w-full cursor-pointer rounded-xl border border-beige bg-ivory px-3.5 py-2.5 text-base text-ink transition-colors focus:border-forest"
+                    >
+                      <option value="">
+                        {lang === "ar"
+                          ? "بدون قطعة محددة"
+                          : lang === "fr"
+                            ? "Aucune parcelle sélectionnée"
+                            : "No specific parcel"}
+                      </option>
+                      {parcels.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name} ({p.cropType})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <label
@@ -1169,10 +1275,41 @@ export function PlantDiagnosticView({
                 </div>
               )}
 
+              {(offlineQueuedNotice || queuedCount > 0) && (
+                <div
+                  role="status"
+                  className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-700/30 bg-amber-50 px-4 py-3 text-xs text-amber-950"
+                >
+                  <span className="flex items-center gap-2">
+                    <WifiOff className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>
+                      {lang === "ar"
+                        ? `تم حفظ ${queuedCount} عملية في الانتظار — ستتم المزامنة تلقائياً عند عودة الأنترنت.`
+                        : lang === "fr"
+                          ? `${queuedCount} élément(s) en file hors ligne — synchronisation automatique au retour du réseau.`
+                          : `${queuedCount} item(s) queued offline — will sync automatically when back online.`}
+                    </span>
+                  </span>
+                  {isOnline && queuedCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => void flushOfflineQueue()}
+                      className="cursor-pointer rounded-full border border-amber-700/40 bg-white px-3 py-1 font-semibold hover:bg-amber-100"
+                    >
+                      {lang === "ar"
+                        ? "مزامنة الآن"
+                        : lang === "fr"
+                          ? "Synchroniser"
+                          : "Sync now"}
+                    </button>
+                  )}
+                </div>
+              )}
+
               {/* Submit Button */}
               <button
                 type="submit"
-                disabled={isAnalyzing || preparing || !isOnline}
+                disabled={isAnalyzing || preparing}
                 className="mt-6 flex min-h-13 w-full cursor-pointer items-center justify-center gap-2.5 rounded-full bg-gold px-6 py-3.5 text-base font-semibold text-forest-deep shadow-md transition-colors hover:bg-forest hover:text-ivory disabled:cursor-not-allowed disabled:opacity-65"
               >
                 {isAnalyzing ? (
@@ -1182,6 +1319,17 @@ export function PlantDiagnosticView({
                       aria-hidden="true"
                     />
                     <span>{t.analyzingButton}</span>
+                  </>
+                ) : !isOnline ? (
+                  <>
+                    <WifiOff className="h-5 w-5" aria-hidden="true" />
+                    <span>
+                      {lang === "ar"
+                        ? "حفظ الفحص لإرساله لاحقاً"
+                        : lang === "fr"
+                          ? "Enregistrer hors ligne"
+                          : "Queue scan for sync"}
+                    </span>
                   </>
                 ) : (
                   <>
@@ -1608,7 +1756,7 @@ export function PlantDiagnosticView({
                   )}
 
                   <p className="mt-4 text-[0.72rem] text-olive/80">
-                    {t.results.providerPrefix} {activeResult.result.providerUsed}
+                    {t.results.providerPrefix} {PUBLIC_AI_LABEL}
                   </p>
                 </article>
               ) : (

@@ -52,9 +52,13 @@ export interface FarmCopy {
     nameLabel: string;
     namePlaceholder: string;
     cropLabel: string;
+    crops: Record<string, string>;
     regionLabel: string;
+    regions: Record<string, string>;
     locationLabel: string;
     locationPlaceholder: string;
+    searchingPlaces: string;
+    noPlacesFound: string;
     areaLabel: string;
     treesLabel: string;
     addButton: string;
@@ -86,6 +90,36 @@ export interface FarmCopy {
     subtitle: string;
     empty: string;
     openDiagnostic: string;
+  };
+  voice: {
+    title: string;
+    subtitle: string;
+    tapToSpeak: string;
+    tapToStop: string;
+    recording: string;
+    understanding: string;
+    replay: string;
+    stopAudio: string;
+    confirmSave: string;
+    cancelRetry: string;
+    savedMessage: string;
+    offlineNotice: string;
+    micUnavailable: string;
+    youSaid: string;
+    newParcelBadge: string;
+    expenseLabel: string;
+    revenueLabel: string;
+    chooseParcelPrompt: string;
+    noParcelsYet: string;
+    examplesTitle: string;
+    examples: string[];
+    crops: Record<string, string>;
+    regions: Record<string, string>;
+    errors: {
+      notConfigured: string;
+      rateLimited: string;
+      upstreamFailed: string;
+    };
   };
 }
 
@@ -141,10 +175,43 @@ export const farmCopy: Record<Language, FarmCopy> = {
       addTitle: "إضافة قطعة أو بستان جديد",
       nameLabel: "اسم القطعة",
       namePlaceholder: "مثال: بستان الزيتون العلوي",
-      cropLabel: "نوع الزراعة",
-      regionLabel: "المنطقة",
-      locationLabel: "الدوار / الجماعة (اختياري)",
-      locationPlaceholder: "مثال: أوريكان",
+      cropLabel: "نوع الزراعة أو الشجرة",
+      crops: {
+        olive: "الزيتون",
+        almond: "اللوز",
+        cherry_apple: "حب الملوك والتفاح والخوخ",
+        citrus: "الحوامض (البرتقال، المندرين، الليمون)",
+        fig_pomegranate: "التين والرمان",
+        date_palm: "نخيل التمر",
+        argan: "الأركان",
+        grape_vine: "العنب والكروم",
+        avocado: "الأفوكادو",
+        tomato_veg: "الخضروات (طماطم، فلفل، كوسة...)",
+        potato_onion: "البطاطس والبصل",
+        watermelon_melon: "الدلاح والبطيخ",
+        cereals: "الحبوب (القمح، الشعير، الذرة)",
+        legumes: "القطاني (الفول، العدس، الحمص)",
+        herbs_aromatic: "الأعشاب العطرية والطبية (الزعتر، إكليل...)",
+        forage: "الأعلاف والفصة",
+        other: "زراعة أو شجرة أخرى",
+      },
+      regionLabel: "الجهة / المنطقة",
+      regions: {
+        atlas: "الأطلس والحوز (أوريكان، أسني، مراكش...)",
+        saiss_fez: "سايس وفاس ومكناس",
+        gharb_loukkos: "الغرب واللوكوس والقنيطرة",
+        souss_haouz: "سوس ماسة (أكادير، تارودانت، تزنيت)",
+        oriental_oasis: "الشرق (وجدة، بركان، الناظور)",
+        draa_tafilalet: "درعة تافيلالت (الرشيدية، ورزازات، زاكورة)",
+        tadla_khenifra: "بني ملال خنيفرة وتادلة",
+        casa_settat: "الشاوية دكالة (سطات، الجديدة، برشيد)",
+        tangier_rif: "طنجة تطوان الحسيمة والريف",
+        sahara_south: "الأقاليم الجنوبية",
+      },
+      locationLabel: "المدينة أو القرية / الدوار",
+      locationPlaceholder: "ابحث عن أي مدينة أو قرية بالمغرب...",
+      searchingPlaces: "جاري البحث...",
+      noPlacesFound: "لم يتم العثور على هذا الاسم — يمكنك كتابته يدوياً.",
       areaLabel: "المساحة (هكتار)",
       treesLabel: "عدد الأشجار",
       addButton: "إضافة القطعة",
@@ -183,6 +250,59 @@ export const farmCopy: Record<Language, FarmCopy> = {
       subtitle: "تظهر تلقائياً عند دخولك من أي هاتف.",
       empty: "لا توجد فحوصات مرتبطة بحسابك بعد.",
       openDiagnostic: "فحص جديد بالكاميرا",
+    },
+    voice: {
+      title: "سجّل بالصوت بلا ما تكتب",
+      subtitle:
+        "ضغط على الميكروفون وهضر بالدارجة أو الفرنسية. تقدر تزيد أرض، مصروف، سقي، أو بيع محصول.",
+      tapToSpeak: "ضغط هنا وهضر",
+      tapToStop: "ضغط باش توقف",
+      recording: "كنسمعك دابا... هضر على خاطرك",
+      understanding: "كنفهم شنو قلتي...",
+      replay: "عاود سمع",
+      stopAudio: "وقف الصوت",
+      confirmSave: "نعم، سجّلها",
+      cancelRetry: "لا، عاود هضر",
+      savedMessage: "تم التسجيل بنجاح!",
+      offlineNotice:
+        "خاصك الأنترنيت باش يفهم الصوت. ملي يرجع الأنترنيت عاود جرب.",
+      micUnavailable:
+        "ما قدرناش نفتحو الميكروفون. عطيه الإذن من المتصفح وجرب مرة أخرى.",
+      youSaid: "سمعنا منك:",
+      newParcelBadge: "أرض / قطعة جديدة",
+      expenseLabel: "مصروف",
+      revenueLabel: "مدخول / بيع",
+      chooseParcelPrompt: "اختار القطعة لي بغيتي تسجّل فيها:",
+      noParcelsYet:
+        "ما عندكش قطعة مسجّلة باقي. قول مثلا: زيد أرض ديال الزيتون فيها 50 شجرة.",
+      examplesTitle: "أمثلة تقدر تقولها:",
+      examples: [
+        "خلصت 200 درهم في الغبار",
+        "سقيت الزيتون 3 ساعات اليوم",
+        "بعت الزيتون ب 1500 درهم",
+        "زيد أرض جديدة ديال اللوز فيها 40 شجرة",
+      ],
+      crops: {
+        olive: "الزيتون",
+        almond: "اللوز",
+        cherry_apple: "حب الملوك والتفاح",
+        citrus: "الحوامض / الليمون",
+        fig_pomegranate: "التين والرمان",
+        tomato_veg: "الخضر والطماطم",
+        cereals: "الحبوب (القمح / الشعير)",
+      },
+      regions: {
+        atlas: "الأطلس",
+        saiss_fez: "سايس / فاس / مكناس",
+        gharb_loukkos: "الغرب / اللوكوس",
+        souss_haouz: "سوس / الحوز",
+        oriental_oasis: "الشرق / الواحات",
+      },
+      errors: {
+        notConfigured: "خدمة الصوت غير مفعّلة حالياً.",
+        rateLimited: "وصّلنا للحد المؤقت. جرب من بعد شوية.",
+        upstreamFailed: "ما قدرناش نفهمو الصوت دابا. عاود هضر بصوت واضح.",
+      },
     },
   },
   fr: {
@@ -236,10 +356,43 @@ export const farmCopy: Record<Language, FarmCopy> = {
       addTitle: "Ajouter une parcelle ou un verger",
       nameLabel: "Nom de la parcelle",
       namePlaceholder: "Ex : Verger Olivier Nord",
-      cropLabel: "Culture",
+      cropLabel: "Culture ou arbre",
+      crops: {
+        olive: "Olivier",
+        almond: "Amandier",
+        cherry_apple: "Cerisier, pommier, pêcher",
+        citrus: "Agrumes (oranger, clémentinier, citronnier)",
+        fig_pomegranate: "Figuier & grenadier",
+        date_palm: "Palmier dattier",
+        argan: "Arganier",
+        grape_vine: "Vigne & raisin",
+        avocado: "Avocatier",
+        tomato_veg: "Maraîchage (tomate, poivron, courgette...)",
+        potato_onion: "Pomme de terre & oignon",
+        watermelon_melon: "Pastèque & melon",
+        cereals: "Céréales (blé, orge, maïs)",
+        legumes: "Légumineuses (fève, lentille, pois chiche)",
+        herbs_aromatic: "Plantes aromatiques & médicinales",
+        forage: "Fourrages & luzerne",
+        other: "Autre culture",
+      },
       regionLabel: "Région",
-      locationLabel: "Commune / Douar (optionnel)",
-      locationPlaceholder: "Ex : Ouirgane",
+      regions: {
+        atlas: "Atlas & Al Haouz (Ouirgane, Asni, Marrakech)",
+        saiss_fez: "Saïss, Fès & Meknès",
+        gharb_loukkos: "Gharb, Loukkos & Kénitra",
+        souss_haouz: "Souss-Massa (Agadir, Taroudant, Tiznit)",
+        oriental_oasis: "Oriental (Oujda, Berkane, Nador)",
+        draa_tafilalet: "Drâa-Tafilalet (Errachidia, Ouarzazate, Zagora)",
+        tadla_khenifra: "Béni Mellal-Khénifra & Tadla",
+        casa_settat: "Casablanca-Settat & Doukkala",
+        tangier_rif: "Tanger-Tétouan-Al Hoceïma",
+        sahara_south: "Régions du Sud",
+      },
+      locationLabel: "Ville, village ou commune",
+      locationPlaceholder: "Rechercher une ville ou un village du Maroc...",
+      searchingPlaces: "Recherche...",
+      noPlacesFound: "Aucune localité trouvée — vous pouvez la saisir librement.",
       areaLabel: "Surface (ha)",
       treesLabel: "Nombre d'arbres",
       addButton: "Ajouter la parcelle",
@@ -278,6 +431,59 @@ export const farmCopy: Record<Language, FarmCopy> = {
       subtitle: "Accessibles sur tous vos appareils.",
       empty: "Aucun diagnostic lié à ce compte.",
       openDiagnostic: "Nouveau diagnostic",
+    },
+    voice: {
+      title: "Ajoutez tout par la voix, sans formulaire",
+      subtitle:
+        "Appuyez sur le micro et parlez en darija ou en français : dépense, terrain, irrigation ou récolte.",
+      tapToSpeak: "Appuyer pour parler",
+      tapToStop: "Appuyer pour arrêter",
+      recording: "Écoute en cours… parlez naturellement",
+      understanding: "Compréhension de votre message…",
+      replay: "Réécouter",
+      stopAudio: "Arrêter le son",
+      confirmSave: "Oui, enregistrer",
+      cancelRetry: "Non, réessayer",
+      savedMessage: "Enregistré avec succès !",
+      offlineNotice:
+        "Une connexion internet est nécessaire pour comprendre la voix.",
+      micUnavailable:
+        "Microphone indisponible. Autorisez l'accès au micro dans votre navigateur.",
+      youSaid: "Vous avez dit :",
+      newParcelBadge: "Nouvelle parcelle",
+      expenseLabel: "Dépense",
+      revenueLabel: "Recette / Vente",
+      chooseParcelPrompt: "Choisissez la parcelle concernée :",
+      noParcelsYet:
+        "Aucune parcelle encore. Dites par exemple : ajoute un verger d'oliviers de 50 arbres.",
+      examplesTitle: "Exemples à dire :",
+      examples: [
+        "J'ai dépensé 200 dirhams pour l'engrais",
+        "Arrosage des oliviers 3 heures aujourd'hui",
+        "Vente d'olives pour 1500 dirhams",
+        "Ajoute une parcelle d'amandiers avec 40 arbres",
+      ],
+      crops: {
+        olive: "Olivier",
+        almond: "Amandier",
+        cherry_apple: "Cerisier & Pommier",
+        citrus: "Agrumes",
+        fig_pomegranate: "Figuier & Grenadier",
+        tomato_veg: "Tomates & Maraîchage",
+        cereals: "Céréales",
+      },
+      regions: {
+        atlas: "Atlas",
+        saiss_fez: "Saïss / Fès / Meknès",
+        gharb_loukkos: "Gharb / Loukkos",
+        souss_haouz: "Souss / Haouz",
+        oriental_oasis: "Oriental / Oasis",
+      },
+      errors: {
+        notConfigured: "Le service vocal n'est pas configuré pour le moment.",
+        rateLimited: "Limite temporaire atteinte. Réessayez dans un instant.",
+        upstreamFailed: "Impossible de comprendre l'audio. Réessayez clairement.",
+      },
     },
   },
   en: {
@@ -331,10 +537,43 @@ export const farmCopy: Record<Language, FarmCopy> = {
       addTitle: "Add a new parcel or orchard",
       nameLabel: "Parcel name",
       namePlaceholder: "e.g., Upper Olive Grove",
-      cropLabel: "Crop",
+      cropLabel: "Crop or tree",
+      crops: {
+        olive: "Olive",
+        almond: "Almond",
+        cherry_apple: "Cherry, apple & peach",
+        citrus: "Citrus (orange, clementine, lemon)",
+        fig_pomegranate: "Fig & pomegranate",
+        date_palm: "Date palm",
+        argan: "Argan",
+        grape_vine: "Grapevine",
+        avocado: "Avocado",
+        tomato_veg: "Vegetables (tomato, pepper, zucchini...)",
+        potato_onion: "Potato & onion",
+        watermelon_melon: "Watermelon & melon",
+        cereals: "Cereals (wheat, barley, corn)",
+        legumes: "Pulses (fava bean, lentil, chickpea)",
+        herbs_aromatic: "Aromatic & medicinal herbs",
+        forage: "Forage & alfalfa",
+        other: "Other crop",
+      },
       regionLabel: "Region",
-      locationLabel: "Town / Village (optional)",
-      locationPlaceholder: "e.g., Ouirgane",
+      regions: {
+        atlas: "Atlas & Al Haouz (Ouirgane, Asni, Marrakech)",
+        saiss_fez: "Saïss, Fez & Meknes",
+        gharb_loukkos: "Gharb, Loukkos & Kenitra",
+        souss_haouz: "Souss-Massa (Agadir, Taroudant, Tiznit)",
+        oriental_oasis: "Oriental (Oujda, Berkane, Nador)",
+        draa_tafilalet: "Drâa-Tafilalet (Errachidia, Ouarzazate, Zagora)",
+        tadla_khenifra: "Béni Mellal-Khénifra & Tadla",
+        casa_settat: "Casablanca-Settat & Doukkala",
+        tangier_rif: "Tangier-Tetouan-Al Hoceima",
+        sahara_south: "Southern Regions",
+      },
+      locationLabel: "City, town, or village",
+      locationPlaceholder: "Search any Moroccan city or village...",
+      searchingPlaces: "Searching...",
+      noPlacesFound: "No match found — you can keep typing it manually.",
       areaLabel: "Area (ha)",
       treesLabel: "Tree count",
       addButton: "Add parcel",
@@ -373,6 +612,59 @@ export const farmCopy: Record<Language, FarmCopy> = {
       subtitle: "Available across any phone you sign in from.",
       empty: "No plant scans linked to your account yet.",
       openDiagnostic: "New camera scan",
+    },
+    voice: {
+      title: "Add anything by voice — no forms needed",
+      subtitle:
+        "Tap the big microphone and speak naturally to add a land parcel, expense, irrigation, or harvest.",
+      tapToSpeak: "Tap to speak",
+      tapToStop: "Tap to stop",
+      recording: "Listening… speak naturally",
+      understanding: "Understanding what you said…",
+      replay: "Listen again",
+      stopAudio: "Stop audio",
+      confirmSave: "Yes, save it",
+      cancelRetry: "No, try again",
+      savedMessage: "Saved successfully!",
+      offlineNotice:
+        "Internet is needed to understand voice commands. Please reconnect and try again.",
+      micUnavailable:
+        "Microphone unavailable. Please allow microphone access in your browser.",
+      youSaid: "We heard:",
+      newParcelBadge: "New land / parcel",
+      expenseLabel: "Expense",
+      revenueLabel: "Revenue / Sale",
+      chooseParcelPrompt: "Tap the parcel for this entry:",
+      noParcelsYet:
+        "You have no parcels yet. Try saying: add a new olive grove with 50 trees.",
+      examplesTitle: "Examples you can say:",
+      examples: [
+        "I spent 200 dirhams on fertilizer",
+        "Watered olives for 3 hours today",
+        "Sold olives for 1500 dirhams",
+        "Add an almond field with 40 trees",
+      ],
+      crops: {
+        olive: "Olive",
+        almond: "Almond",
+        cherry_apple: "Cherry & Apple",
+        citrus: "Citrus",
+        fig_pomegranate: "Fig & Pomegranate",
+        tomato_veg: "Tomatoes & Vegetables",
+        cereals: "Cereals",
+      },
+      regions: {
+        atlas: "Atlas",
+        saiss_fez: "Saiss / Fez / Meknes",
+        gharb_loukkos: "Gharb / Loukkos",
+        souss_haouz: "Souss / Haouz",
+        oriental_oasis: "Oriental / Oasis",
+      },
+      errors: {
+        notConfigured: "Voice service is not configured right now.",
+        rateLimited: "Temporary limit reached. Please try again shortly.",
+        upstreamFailed: "Could not understand the audio. Please try again clearly.",
+      },
     },
   },
 };

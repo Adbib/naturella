@@ -2,6 +2,7 @@ import type { Language } from "../i18n/translations";
 
 function cleanTextForSpeech(raw: string): string {
   return raw
+    .replace(/[\u2D30-\u2D7F]+/g, " ")
     .replace(/[*_`#•]+/g, " ")
     .replace(/\s+/g, " ")
     .trim();

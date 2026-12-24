@@ -63,20 +63,26 @@ model PlantDiagnosis {
   deviceToken      String?
   farmerId         String?            @db.ObjectId
   farmerPhone      String?
+  parcelId         String?            @db.ObjectId
   thumbnailDataUrl String?
   imageDataUrl     String?
   followUps        FollowUpItem[]
-  reviewStatus     String             @default("pending")
-  agronomistNote   String?
-  reviewedBy       String?
-  reviewedByUserId String?            @db.ObjectId
-  reviewedAt       DateTime?
+  reviewStatus       String             @default("pending")
+  agronomistNote     String?
+  agronomistLabel    String?
+  agronomistCategory String?
+  agronomistSeverity String?
+  aiAgreed           Boolean?
+  reviewedBy         String?
+  reviewedByUserId   String?            @db.ObjectId
+  reviewedAt         DateTime?
   createdAt        DateTime           @default(now())
 
   @@index([createdAt])
   @@index([healthStatus])
   @@index([deviceToken, createdAt])
   @@index([farmerId, createdAt])
+  @@index([parcelId, createdAt])
   @@index([reviewStatus, createdAt])
 }
 
@@ -111,10 +117,15 @@ model FarmParcel {
   farmerId     String   @db.ObjectId
   name         String
   cropType     String
-  region       String?
-  locationName String?
-  areaHa       Float?
-  treeCount    Int?
+  region           String?
+  locationName     String?
+  latitude         Float?
+  longitude        Float?
+  soilType         String?
+  irrigationType   String?
+  organicCertified Boolean  @default(false)
+  areaHa           Float?
+  treeCount        Int?
   notes        String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
@@ -146,8 +157,76 @@ model PushSubscription {
   auth        String
   deviceToken String?
   farmerId    String?  @db.ObjectId
+  region      String?
   createdAt   DateTime @default(now())
 
   @@index([deviceToken])
   @@index([farmerId])
+  @@index([region])
+}
+
+model NotificationLog {
+  id                String   @id @default(auto()) @map("_id") @db.ObjectId
+  channel           String
+  kind              String
+  region            String?
+  recipient         String?
+  templateName      String?
+  status            String
+  externalMessageId String?
+  errorMessage      String?
+  diagnosisId       String?  @db.ObjectId
+  createdAt         DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([channel, status])
+  @@index([diagnosisId])
+}
+
+model WhatsAppConversation {
+  id              String    @id @default(auto()) @map("_id") @db.ObjectId
+  phone           String    @unique
+  lang            String    @default("ar")
+  voiceDialect    String?   @default("auto")
+  lastDiagnosisId String?   @db.ObjectId
+  lastDiagnosisAt DateTime?
+  pendingAction   String?
+  pendingAt       DateTime?
+  recentTurnsJson String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model LivestockGroup {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  farmerId  String   @db.ObjectId
+  name      String
+  species   String
+  count     Int      @default(1)
+  breed     String?
+  region    String?
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([farmerId, createdAt])
+}
+
+model LivestockEvent {
+  id             String    @id @default(auto()) @map("_id") @db.ObjectId
+  groupId        String    @db.ObjectId
+  farmerId       String    @db.ObjectId
+  type           String
+  title          String
+  headCountDelta Int       @default(0)
+  costMad        Float     @default(0)
+  revenueMad     Float     @default(0)
+  date           DateTime  @default(now())
+  nextDueDate    DateTime?
+  notes          String?
+  createdAt      DateTime  @default(now())
+
+  @@index([groupId, date])
+  @@index([farmerId, date])
+  @@index([farmerId, nextDueDate])
 }

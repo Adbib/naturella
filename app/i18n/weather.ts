@@ -1,9 +1,28 @@
 import type { Language } from "./translations";
+import {
+  MOROCCO_REGION_IDS,
+  MOROCCO_REGION_LABELS,
+  MOROCCO_REGION_NOTES,
+  type MoroccanRegionId,
+} from "../lib/morocco-regions";
 import type {
   CropIrrigationId,
   FieldAlertLevel,
-  MoroccanRegionId,
 } from "../lib/weather-irrigation.server";
+
+function buildWeatherRegions(
+  lang: Language
+): Record<MoroccanRegionId, { name: string; note: string }> {
+  return Object.fromEntries(
+    MOROCCO_REGION_IDS.map((id) => [
+      id,
+      {
+        name: MOROCCO_REGION_LABELS[id][lang],
+        note: MOROCCO_REGION_NOTES[id][lang],
+      },
+    ])
+  ) as Record<MoroccanRegionId, { name: string; note: string }>;
+}
 
 export interface WeatherCopy {
   meta: {
@@ -86,28 +105,7 @@ export const weatherCopy: Record<Language, WeatherCopy> = {
     quickRegionsLabel: "أو اختر جهة سريعة",
     cropLabel: "نوع الشجرة أو الزراعة",
     applyButton: "تحديث التوقعات",
-    regions: {
-      atlas: {
-        name: "الأطلس والمناطق الجبلية (أوريكان، الحوز)",
-        note: "ليالي باردة واحتمال صقيع شتوي مع حرارة معتدلة صيفاً.",
-      },
-      saiss_fez: {
-        name: "سايس، فاس ومكناس",
-        note: "سهل فلاحي خصب للزيتون واللوز والحبوب مع حرارة صيفية.",
-      },
-      gharb_loukkos: {
-        name: "الغرب، اللوكوس والشمال",
-        note: "رطوبة أعلى وأمطار موسمية أكثر ملاءمة للحوامض والخضروات.",
-      },
-      souss_haouz: {
-        name: "سوس ماسة، تادلة والحوز",
-        note: "شمس قوية وتبخر مرتفع يتطلب سقياً بالتنقيط مضبوطاً.",
-      },
-      oriental_oasis: {
-        name: "الشرق والواحات (تافيلالت، درعة)",
-        note: "مناخ جاف وتبخر عالٍ؛ يُنصح بالسقي المبكر وتغطية التربة.",
-      },
-    },
+    regions: buildWeatherRegions("ar"),
     crops: {
       olive: {
         name: "الزيتون",
@@ -213,28 +211,7 @@ export const weatherCopy: Record<Language, WeatherCopy> = {
     quickRegionsLabel: "Ou choisir une région rapide",
     cropLabel: "Culture ou arbre",
     applyButton: "Actualiser",
-    regions: {
-      atlas: {
-        name: "Atlas & montagne (Ouirgane, Al Haouz)",
-        note: "Nuits fraîches et risque de gel hivernal ; étés modérés en altitude.",
-      },
-      saiss_fez: {
-        name: "Saïss, Fès & Meknès",
-        note: "Plaine fertile pour l'olivier, l'amandier et les céréales.",
-      },
-      gharb_loukkos: {
-        name: "Gharb, Loukkos & Nord",
-        note: "Humidité plus marquée et pluies saisonnières favorables aux agrumes et au maraîchage.",
-      },
-      souss_haouz: {
-        name: "Souss-Massa, Tadla & Haouz",
-        note: "Forte insolation et évapotranspiration élevée exigeant un goutte-à-goutte précis.",
-      },
-      oriental_oasis: {
-        name: "Oriental & zones oasiennes",
-        note: "Climat aride ; privilégiez l'irrigation matinale et le paillage du sol.",
-      },
-    },
+    regions: buildWeatherRegions("fr"),
     crops: {
       olive: {
         name: "Olivier",
@@ -341,28 +318,7 @@ export const weatherCopy: Record<Language, WeatherCopy> = {
     quickRegionsLabel: "Or pick a quick region",
     cropLabel: "Crop or tree",
     applyButton: "Update forecast",
-    regions: {
-      atlas: {
-        name: "Atlas Mountains (Ouirgane, Al Haouz)",
-        note: "Cool nights with winter frost risk and moderate mountain summers.",
-      },
-      saiss_fez: {
-        name: "Saïss, Fez & Meknes",
-        note: "Fertile plain for olives, almonds, and cereals with warm summers.",
-      },
-      gharb_loukkos: {
-        name: "Gharb, Loukkos & North",
-        note: "Higher humidity and seasonal rainfall suited to citrus and vegetables.",
-      },
-      souss_haouz: {
-        name: "Souss-Massa, Tadla & Haouz",
-        note: "High sunshine and evaporation requiring well-timed drip irrigation.",
-      },
-      oriental_oasis: {
-        name: "Oriental & Oasis regions",
-        note: "Arid climate with high ET₀; irrigate early morning and mulch soil.",
-      },
-    },
+    regions: buildWeatherRegions("en"),
     crops: {
       olive: {
         name: "Olive",

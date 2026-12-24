@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { PUBLIC_AI_LABEL } from "./ai-metrics";
 
 export type SupportedLang = "ar" | "fr" | "en";
 
@@ -366,7 +367,7 @@ async function callGemini(
     throw new Error("Empty response from Gemini API.");
   }
 
-  return { raw: extractJsonObject(text), provider: `Gemini (${model})` };
+  return { raw: extractJsonObject(text), provider: PUBLIC_AI_LABEL };
 }
 
 async function callOpenAiCompatibleVision(params: {
@@ -422,7 +423,7 @@ async function callOpenAiCompatibleVision(params: {
     throw new Error(`Empty response from ${params.providerLabel}.`);
   }
 
-  return { raw: extractJsonObject(text), provider: params.providerLabel };
+  return { raw: extractJsonObject(text), provider: PUBLIC_AI_LABEL };
 }
 
 export async function analyzePlantPhoto(
@@ -626,13 +627,13 @@ async function callGeminiTextOrOptionalImage(params: {
     const parsed = extractJsonObject(rawText) as { answer?: unknown };
     const answer = typeof parsed.answer === "string" ? parsed.answer.trim() : "";
     if (answer) {
-      return { answer, provider: `Gemini (${params.model})` };
+      return { answer, provider: PUBLIC_AI_LABEL };
     }
   } catch {
     // Fallback to raw text if the model replied directly in plain text
   }
 
-  return { answer: rawText.trim(), provider: `Gemini (${params.model})` };
+  return { answer: rawText.trim(), provider: PUBLIC_AI_LABEL };
 }
 
 async function callOpenAiCompatibleFollowUp(params: {
@@ -695,13 +696,13 @@ async function callOpenAiCompatibleFollowUp(params: {
     const parsed = extractJsonObject(rawText) as { answer?: unknown };
     const answer = typeof parsed.answer === "string" ? parsed.answer.trim() : "";
     if (answer) {
-      return { answer, provider: params.providerLabel };
+      return { answer, provider: PUBLIC_AI_LABEL };
     }
   } catch {
     // Plain text fallback
   }
 
-  return { answer: rawText.trim(), provider: params.providerLabel };
+  return { answer: rawText.trim(), provider: PUBLIC_AI_LABEL };
 }
 
 export async function answerPlantFollowUp(

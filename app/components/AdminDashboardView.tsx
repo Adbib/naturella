@@ -1,14 +1,19 @@
 import {
   AlertTriangle,
+  BarChart3,
   CheckCircle2,
   ClipboardCheck,
+  Download,
   Leaf,
   Lock,
   LogOut,
   Mail,
+  Map as MapIcon,
   MessageCircle,
   ShieldAlert,
   Stethoscope,
+  ThumbsDown,
+  ThumbsUp,
   UserPlus,
   Users,
   X,
@@ -17,6 +22,18 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { Form, useFetcher } from "react-router";
 import type { Language } from "../i18n/translations";
+import {
+  AGRONOMIST_CATEGORIES,
+  AGRONOMIST_SEVERITIES,
+  computeAiAccuracyMetrics,
+  PUBLIC_AI_LABEL,
+} from "../lib/ai-metrics";
+import {
+  resolveCanonicalRegionId,
+  type RegionalOutbreakOverview,
+} from "../lib/morocco-regions";
+import type { MoroccanRegionId } from "../lib/weather-irrigation.server";
+import { AdminOutbreakMap, REGION_LABELS } from "./AdminOutbreakMap";
 
 export type StaffPermission =
   | "scans:read"
@@ -68,6 +85,10 @@ export interface AdminScanItem {
   }>;
   reviewStatus: string;
   agronomistNote: string | null;
+  agronomistLabel?: string | null;
+  agronomistCategory?: string | null;
+  agronomistSeverity?: string | null;
+  aiAgreed?: boolean | null;
   reviewedBy: string | null;
   reviewedAt: string | null;
 }
@@ -96,9 +117,17 @@ interface AdminDashboardViewProps {
   scans: AdminScanItem[];
   inquiries: AdminInquiryItem[];
   staffUsers: StaffUserSummary[];
+  outbreakOverview: RegionalOutbreakOverview | null;
 }
 
-type AdminFilter = "all" | "urgent" | "pending" | "reviewed" | "inquiries" | "staff";
+type AdminFilter =
+  | "all"
+  | "map"
+  | "urgent"
+  | "pending"
+  | "reviewed"
+  | "inquiries"
+  | "staff";
 
 const ALL_PERMS: StaffPermission[] = [
   "scans:read",
@@ -203,6 +232,7 @@ const COPY: Record<
     },
     filters: {
       all: "كل الفحوصات",
+      map: "خريطة البؤر",
       urgent: "مستعجل / خبير",
       pending: "قيد الانتظار",
       reviewed: "تمت المراجعة",
@@ -289,6 +319,7 @@ const COPY: Record<
     },
     filters: {
       all: "Toutes",
+      map: "Carte foyers",
       urgent: "Urgentes",
       pending: "À revoir",
       reviewed: "Revues",
@@ -375,6 +406,7 @@ const COPY: Record<
     },
     filters: {
       all: "All scans",
+      map: "Outbreak map",
       urgent: "Urgent",
       pending: "Pending",
       reviewed: "Reviewed",
@@ -439,16 +471,23 @@ function ScanReviewCard({
   canReview,
   onInspectPhoto,
   copy,
+  lang,
 }: {
   scan: AdminScanItem;
   canReview: boolean;
   onInspectPhoto: (photoUrl: string, title: string) => void;
   copy: (typeof COPY)["en"];
+  lang: Language;
 }) {
   const fetcher = useFetcher();
   const isSaving = fetcher.state !== "idle";
   const saved = Boolean(fetcher.state === "idle" && fetcher.data?.ok);
   const fullOrThumb = scan.imageDataUrl || scan.thumbnailDataUrl;
+  const [labelValue, setLabelValue] = useState(scan.agronomistLabel ?? "");
+  const [aiAgreedVal, setAiAgreedVal] = useState<string>(
+    scan.aiAgreed === true ? "true" : scan.aiAgreed === false ? "false" : ""
+  );
+  const topAiProblem = scan.possibleProblems[0]?.name ?? "";
 
   return (
     <article className="rounded-2xl border border-beige bg-white p-5 shadow-xs sm:p-6">
@@ -502,7 +541,7 @@ function ScanReviewCard({
         </div>
 
         <span className="text-[0.72rem] text-olive/80">
-          {scan.providerUsed}
+          {PUBLIC_AI_LABEL}
         </span>
       </div>
 
@@ -544,8 +583,112 @@ function ScanReviewCard({
         >
           <input type="hidden" name="intent" value="review_scan" />
           <input type="hidden" name="scanId" value={scan.id} />
+          <input type="hidden" name="aiAgreed" value={aiAgreedVal} />
+
+          {/* Structured Gold-Standard ML Labeling Row */}
+          <div className="sm:col-span-5">
+            <div className="mb-1 flex items-center justify-between gap-2">
+              <label className="text-xs font-semibold text-earth">
+                {lang === "ar"
+                  ? "التشخيص المؤكد (لـ ML)"
+                  : lang === "fr"
+                    ? "Diagnostic confirmé (ML)"
+                    : "Confirmed label (ML)"}
+              </label>
+              {topAiProblem && labelValue !== topAiProblem && (
+                <button
+                  type="button"
+                  onClick={() => setLabelValue(topAiProblem)}
+                  className="cursor-pointer rounded-full border border-beige bg-parchment px-2 py-0.5 text-[10px] font-semibold text-forest hover:border-gold"
+                >
+                  {lang === "ar" ? "نسخ AI" : lang === "fr" ? "Copier IA" : "Copy AI"}
+                </button>
+              )}
+            </div>
+            <input
+              type="text"
+              name="agronomistLabel"
+              maxLength={120}
+              value={labelValue}
+              onChange={(e) => setLabelValue(e.target.value)}
+              placeholder={topAiProblem || (lang === "ar" ? "مثال: عين الطاووس" : "e.g. Peacock spot")}
+              className="min-h-10 w-full rounded-xl border border-beige bg-ivory px-3 py-1.5 text-xs text-ink focus:border-forest"
+            />
+          </div>
+
+          <div className="sm:col-span-3">
+            <label className="mb-1 block text-xs font-semibold text-earth">
+              {lang === "ar" ? "الفئة" : lang === "fr" ? "Catégorie" : "Category"}
+            </label>
+            <select
+              name="agronomistCategory"
+              defaultValue={scan.agronomistCategory ?? ""}
+              className="min-h-10 w-full rounded-xl border border-beige bg-ivory px-2.5 py-1.5 text-xs text-ink focus:border-forest"
+            >
+              <option value="">—</option>
+              {AGRONOMIST_CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+          </div>
 
           <div className="sm:col-span-4">
+            <label className="mb-1 block text-xs font-semibold text-earth">
+              {lang === "ar" ? "دقة الذكاء الاصطناعي" : lang === "fr" ? "Avis sur l'IA" : "AI accuracy verdict"}
+            </label>
+            <div className="flex gap-1.5">
+              <button
+                type="button"
+                onClick={() =>
+                  setAiAgreedVal(aiAgreedVal === "true" ? "" : "true")
+                }
+                className={`inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center gap-1 rounded-xl border px-2 text-xs font-semibold transition-colors ${
+                  aiAgreedVal === "true"
+                    ? "border-emerald-600 bg-emerald-600 text-white"
+                    : "border-beige bg-ivory text-earth hover:border-emerald-500"
+                }`}
+              >
+                <ThumbsUp className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{lang === "ar" ? "صحيح" : lang === "fr" ? "Exact" : "Correct"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setAiAgreedVal(aiAgreedVal === "false" ? "" : "false")
+                }
+                className={`inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center gap-1 rounded-xl border px-2 text-xs font-semibold transition-colors ${
+                  aiAgreedVal === "false"
+                    ? "border-clay bg-clay text-white"
+                    : "border-beige bg-ivory text-earth hover:border-clay"
+                }`}
+              >
+                <ThumbsDown className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{lang === "ar" ? "خطأ" : lang === "fr" ? "Inexact" : "Missed"}</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="sm:col-span-3">
+            <label className="mb-1 block text-xs font-semibold text-earth">
+              {lang === "ar" ? "الخطورة المؤكدة" : lang === "fr" ? "Gravité confirmée" : "Confirmed severity"}
+            </label>
+            <select
+              name="agronomistSeverity"
+              defaultValue={scan.agronomistSeverity ?? scan.healthStatus}
+              className="min-h-11 w-full rounded-xl border border-beige bg-ivory px-3 py-2 text-xs text-ink focus:border-forest"
+            >
+              <option value="">—</option>
+              {AGRONOMIST_SEVERITIES.map((sev) => (
+                <option key={sev} value={sev}>
+                  {sev}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="sm:col-span-3">
             <label className="mb-1 block text-xs font-semibold text-earth">
               {copy.reviewStatusLabel}
             </label>
@@ -560,7 +703,7 @@ function ScanReviewCard({
             </select>
           </div>
 
-          <div className="sm:col-span-8">
+          <div className="sm:col-span-6">
             <label className="mb-1 block text-xs font-semibold text-earth">
               {copy.noteLabel}
             </label>
@@ -1007,9 +1150,22 @@ export function AdminDashboardView({
   scans,
   inquiries,
   staffUsers,
+  outbreakOverview,
 }: AdminDashboardViewProps) {
   const copy = COPY[lang];
   const [filter, setFilter] = useState<AdminFilter>("all");
+  const [regionFilter, setRegionFilter] = useState<MoroccanRegionId | null>(
+    null
+  );
+  const [focusedMapRegion, setFocusedMapRegion] =
+    useState<MoroccanRegionId | null>(null);
+  const [exportStatus, setExportStatus] = useState<
+    "labeled" | "resolved" | "pending" | "all"
+  >("labeled");
+  const [exportFormat, setExportFormat] = useState<"csv" | "json" | "jsonl">(
+    "csv"
+  );
+  const [exportIncludeImages, setExportIncludeImages] = useState(false);
   const [zoomPhoto, setZoomPhoto] = useState<{
     url: string;
     title: string;
@@ -1210,7 +1366,7 @@ export function AdminDashboardView({
 
   const availableTabs: AdminFilter[] = [
     ...(canReadScans
-      ? (["all", "urgent", "pending", "reviewed"] as AdminFilter[])
+      ? (["all", "map", "urgent", "pending", "reviewed"] as AdminFilter[])
       : []),
     ...(canReadInquiries ? (["inquiries"] as AdminFilter[]) : []),
     ...(canManageUsers ? (["staff"] as AdminFilter[]) : []),
@@ -1225,7 +1381,16 @@ export function AdminDashboardView({
   ).length;
   const pendingCount = scans.filter((s) => s.reviewStatus === "pending").length;
 
+  const highRiskRegions = (outbreakOverview?.regions ?? []).filter(
+    (r) => r.severity === "high"
+  );
+
+  const aiMetrics = computeAiAccuracyMetrics(scans);
+
   const filteredScans = scans.filter((s) => {
+    if (regionFilter && resolveCanonicalRegionId(s.region) !== regionFilter) {
+      return false;
+    }
     if (activeTab === "urgent") {
       return s.healthStatus === "urgent" || s.needsAgronomist;
     }
@@ -1252,16 +1417,37 @@ export function AdminDashboardView({
             <p className="mt-2 max-w-2xl text-sm text-earth">{copy.subtitle}</p>
           </div>
 
-          <Form method="post">
-            <input type="hidden" name="intent" value="logout" />
-            <button
-              type="submit"
-              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-beige bg-white px-4 py-2 text-xs font-semibold text-clay transition-colors hover:bg-parchment"
-            >
-              <LogOut className="h-4 w-4" aria-hidden="true" />
-              <span>{copy.logout}</span>
-            </button>
-          </Form>
+          <div className="flex flex-wrap items-center gap-2">
+            {canReviewScans && (
+              <Form method="post">
+                <input type="hidden" name="intent" value="broadcast_alerts" />
+                <button
+                  type="submit"
+                  className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-amber-700/35 bg-amber-50 px-4 py-2 text-xs font-semibold text-amber-950 transition-colors hover:bg-amber-100"
+                >
+                  <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+                  <span>
+                    {lang === "ar"
+                      ? "إرسال تنبيهات الجهات"
+                      : lang === "fr"
+                        ? "Diffuser alertes régionales"
+                        : "Broadcast regional alerts"}
+                  </span>
+                </button>
+              </Form>
+            )}
+
+            <Form method="post">
+              <input type="hidden" name="intent" value="logout" />
+              <button
+                type="submit"
+                className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-beige bg-white px-4 py-2 text-xs font-semibold text-clay transition-colors hover:bg-parchment"
+              >
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+                <span>{copy.logout}</span>
+              </button>
+            </Form>
+          </div>
         </div>
 
         {/* Summary Stats */}
@@ -1300,8 +1486,283 @@ export function AdminDashboardView({
           </div>
         </dl>
 
+        {/* AI Accuracy & Structured Labeling Metrics Panel */}
+        {canReadScans && scans.length > 0 && (
+          <section
+            aria-labelledby="ai-metrics-heading"
+            className="mb-6 rounded-2xl border border-beige bg-white p-4 shadow-xs sm:p-5"
+          >
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-gold-muted">
+                <BarChart3 className="h-4 w-4 text-gold" aria-hidden="true" />
+                <span id="ai-metrics-heading">
+                  {lang === "ar"
+                    ? "دقة الذكاء الاصطناعي وجودة التصنيف"
+                    : lang === "fr"
+                      ? "Précision IA & qualité d'annotation"
+                      : "AI Accuracy & Labeling Quality"}
+                </span>
+              </div>
+              <span className="text-xs text-olive">
+                {lang === "ar"
+                  ? `${aiMetrics.labeledScans} / ${aiMetrics.totalScans} مُصنّف`
+                  : lang === "fr"
+                    ? `${aiMetrics.labeledScans} / ${aiMetrics.totalScans} annoté(s)`
+                    : `${aiMetrics.labeledScans} / ${aiMetrics.totalScans} labeled`}
+              </span>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-4">
+              <div className="rounded-xl border border-beige bg-ivory/70 p-3">
+                <p className="text-[11px] font-semibold text-olive">
+                  {lang === "ar"
+                    ? "نسبة اتفاق المهندس مع AI"
+                    : lang === "fr"
+                      ? "Accord agronome / IA"
+                      : "AI agreement rate"}
+                </p>
+                <p className="mt-1 font-serif text-2xl font-semibold text-forest">
+                  {aiMetrics.agreementRatePct !== null
+                    ? `${aiMetrics.agreementRatePct}%`
+                    : "—"}
+                </p>
+                {aiMetrics.agreementRatePct !== null && (
+                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-beige">
+                    <div
+                      className="h-full rounded-full bg-emerald-600 transition-all"
+                      style={{ width: `${aiMetrics.agreementRatePct}%` }}
+                    />
+                  </div>
+                )}
+              </div>
+
+              <div className="rounded-xl border border-beige bg-ivory/70 p-3">
+                <p className="text-[11px] font-semibold text-olive">
+                  {lang === "ar"
+                    ? "تقييمات صحيحة / خاطئة"
+                    : lang === "fr"
+                      ? "Exacts / Inexacts"
+                      : "Correct / Missed"}
+                </p>
+                <p className="mt-1 font-serif text-2xl font-semibold text-forest">
+                  <span className="text-emerald-800">{aiMetrics.agreedCount}</span>
+                  {" / "}
+                  <span className="text-clay">{aiMetrics.disagreedCount}</span>
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-beige bg-ivory/70 p-3">
+                <p className="text-[11px] font-semibold text-olive">
+                  {lang === "ar"
+                    ? "فروقات درجة الخطورة"
+                    : lang === "fr"
+                      ? "Écarts de gravité"
+                      : "Severity mismatches"}
+                </p>
+                <p className="mt-1 font-serif text-2xl font-semibold text-forest">
+                  {aiMetrics.severityMismatches}
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-beige bg-ivory/70 p-3">
+                <p className="text-[11px] font-semibold text-olive">
+                  {lang === "ar"
+                    ? "حسب مزوّد AI"
+                    : lang === "fr"
+                      ? "Par modèle / fournisseur"
+                      : "By AI provider"}
+                </p>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {aiMetrics.byProvider.slice(0, 3).map((p) => (
+                    <span
+                      key={p.provider}
+                      className="rounded-full border border-beige bg-white px-2 py-0.5 text-[11px] font-semibold text-forest"
+                    >
+                      {p.provider}: {p.agreementRatePct !== null ? `${p.agreementRatePct}%` : `${p.total}`}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Labeled Dataset Export Panel */}
+        {canReadScans && (
+          <section
+            aria-labelledby="dataset-export-heading"
+            className="mb-8 flex flex-col gap-4 rounded-2xl border border-beige bg-parchment/70 p-4 sm:flex-row sm:items-end sm:justify-between sm:p-5"
+          >
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-gold-muted">
+                <Download className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
+                <span id="dataset-export-heading">
+                  {lang === "ar"
+                    ? "تصدير قاعدة البيانات المُعنونة (ML)"
+                    : lang === "fr"
+                      ? "Export du jeu de données annoté"
+                      : "Labeled dataset export"}
+                </span>
+              </div>
+              <p className="max-w-xl text-xs text-earth">
+                {lang === "ar"
+                  ? "حمّل تشخيصات الفلاحين ومراجعات المهندسين (بدون معلومات شخصية: رقم الهاتف/IP) للتدريب والتحليل."
+                  : lang === "fr"
+                    ? "Téléchargez les diagnostics et validations agronomiques (données personnelles retirées) pour l'entraînement IA."
+                    : "Download verified Moroccan diagnoses and agronomist notes (farmer PII stripped) for fine-tuning and evaluation."}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-end gap-2.5">
+              <div>
+                <label
+                  htmlFor="export-status"
+                  className="mb-1 block text-[11px] font-semibold text-olive"
+                >
+                  {lang === "ar"
+                    ? "النطاق"
+                    : lang === "fr"
+                      ? "Filtre"
+                      : "Scope"}
+                </label>
+                <select
+                  id="export-status"
+                  value={exportStatus}
+                  onChange={(e) =>
+                    setExportStatus(
+                      e.target.value as
+                        | "labeled"
+                        | "resolved"
+                        | "pending"
+                        | "all"
+                    )
+                  }
+                  className="min-h-10 rounded-xl border border-beige bg-white px-3 py-1.5 text-xs font-semibold text-forest focus:border-forest"
+                >
+                  <option value="labeled">
+                    {lang === "ar"
+                      ? "المُراجَعة والمحلولة"
+                      : lang === "fr"
+                        ? "Validés & résolus"
+                        : "Reviewed & resolved"}
+                  </option>
+                  <option value="resolved">
+                    {lang === "ar"
+                      ? "المحلولة فقط"
+                      : lang === "fr"
+                        ? "Résolus uniquement"
+                        : "Resolved only"}
+                  </option>
+                  <option value="all">
+                    {lang === "ar"
+                      ? "كل الفحوصات"
+                      : lang === "fr"
+                        ? "Tous les diagnostics"
+                        : "All scans"}
+                  </option>
+                  <option value="pending">
+                    {lang === "ar"
+                      ? "قيد الانتظار"
+                      : lang === "fr"
+                        ? "En attente"
+                        : "Pending only"}
+                  </option>
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="export-format"
+                  className="mb-1 block text-[11px] font-semibold text-olive"
+                >
+                  {lang === "ar"
+                    ? "الصيغة"
+                    : lang === "fr"
+                      ? "Format"
+                      : "Format"}
+                </label>
+                <select
+                  id="export-format"
+                  value={exportFormat}
+                  onChange={(e) =>
+                    setExportFormat(
+                      e.target.value as "csv" | "json" | "jsonl"
+                    )
+                  }
+                  className="min-h-10 rounded-xl border border-beige bg-white px-3 py-1.5 text-xs font-semibold text-forest focus:border-forest"
+                >
+                  <option value="csv">CSV (Excel)</option>
+                  <option value="json">JSON</option>
+                  <option value="jsonl">JSONL (Fine-tuning)</option>
+                </select>
+              </div>
+
+              <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-beige bg-white px-3 py-1.5 text-xs text-earth">
+                <input
+                  type="checkbox"
+                  checked={exportIncludeImages}
+                  onChange={(e) => setExportIncludeImages(e.target.checked)}
+                  className="h-3.5 w-3.5 accent-forest"
+                />
+                <span>
+                  {lang === "ar"
+                    ? "تضمين الصور"
+                    : lang === "fr"
+                      ? "Inclure photos"
+                      : "Include photos"}
+                </span>
+              </label>
+
+              <a
+                href={`/api/admin-export?format=${exportFormat}&status=${exportStatus}&includeImages=${exportIncludeImages ? "1" : "0"}`}
+                download
+                className="inline-flex min-h-10 items-center gap-2 rounded-full bg-forest px-4 py-2 text-xs font-semibold text-ivory transition-colors hover:bg-forest-deep"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>
+                  {lang === "ar"
+                    ? "تحميل الملف"
+                    : lang === "fr"
+                      ? "Télécharger"
+                      : "Download"}
+                </span>
+              </a>
+            </div>
+          </section>
+        )}
+
+        {/* High-risk regional outbreak alert strip */}
+        {canReadScans && highRiskRegions.length > 0 && (
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-300 bg-red-50 px-4 py-3 text-xs text-red-950">
+            <div className="flex items-center gap-2 font-semibold">
+              <AlertTriangle className="h-4 w-4 shrink-0 text-clay" aria-hidden="true" />
+              <span>
+                {lang === "ar"
+                  ? `بؤر ذات خطر مرتفع: ${highRiskRegions.map((r) => REGION_LABELS[r.regionId].ar).join(" • ")}`
+                  : lang === "fr"
+                    ? `Foyers à risque élevé : ${highRiskRegions.map((r) => REGION_LABELS[r.regionId].fr).join(" • ")}`
+                    : `High-risk outbreak regions: ${highRiskRegions.map((r) => REGION_LABELS[r.regionId].en).join(" • ")}`}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setFocusedMapRegion(highRiskRegions[0].regionId);
+                setFilter("map");
+              }}
+              className="cursor-pointer rounded-full border border-red-300 bg-white px-3 py-1 font-semibold text-red-950 hover:bg-red-100"
+            >
+              {lang === "ar"
+                ? "فتح الخريطة وإرسال تنبيه"
+                : lang === "fr"
+                  ? "Ouvrir carte & alerter"
+                  : "Open map & broadcast"}
+            </button>
+          </div>
+        )}
+
         {/* Filter Tabs */}
-        <div className="mb-6 flex flex-wrap gap-2">
+        <div className="mb-6 flex flex-wrap items-center gap-2">
           {availableTabs.map((key) => {
             const active = activeTab === key;
             return (
@@ -1315,6 +1776,9 @@ export function AdminDashboardView({
                     : "border-beige bg-white text-earth hover:border-gold"
                 }`}
               >
+                {key === "map" && (
+                  <MapIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
                 {key === "inquiries" && (
                   <Mail className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
@@ -1325,10 +1789,32 @@ export function AdminDashboardView({
               </button>
             );
           })}
+
+          {regionFilter && activeTab !== "map" && activeTab !== "staff" && activeTab !== "inquiries" && (
+            <button
+              type="button"
+              onClick={() => setRegionFilter(null)}
+              className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-gold bg-parchment px-3 py-1 text-xs font-semibold text-forest"
+            >
+              <span>{REGION_LABELS[regionFilter][lang]}</span>
+              <X className="h-3 w-3" aria-hidden="true" />
+            </button>
+          )}
         </div>
 
         {/* Content */}
-        {activeTab === "staff" && canManageUsers ? (
+        {activeTab === "map" && canReadScans && outbreakOverview ? (
+          <AdminOutbreakMap
+            lang={lang}
+            overview={outbreakOverview}
+            canReview={canReviewScans}
+            initialRegionId={focusedMapRegion}
+            onFilterScansByRegion={(regionId) => {
+              setRegionFilter(regionId);
+              setFilter("all");
+            }}
+          />
+        ) : activeTab === "staff" && canManageUsers ? (
           <div className="space-y-6">
             <CreateStaffPanel copy={copy} />
             <div className="space-y-4">
@@ -1372,6 +1858,7 @@ export function AdminDashboardView({
                 canReview={canReviewScans}
                 onInspectPhoto={(url, title) => setZoomPhoto({ url, title })}
                 copy={copy}
+                lang={lang}
               />
             ))}
           </div>

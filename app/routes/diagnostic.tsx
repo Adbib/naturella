@@ -7,12 +7,17 @@ import {
 } from "../components/PlantDiagnosticView";
 import { diagnosticCopy } from "../i18n/diagnostic";
 import { type Language, translations } from "../i18n/translations";
+import { PUBLIC_AI_LABEL } from "../lib/ai-metrics";
 import { isDatabaseConfigured, prisma } from "../lib/db.server";
 import {
   getCurrentFarmerAccount,
   getOrCreateFarmerToken,
 } from "../lib/farmer-session.server";
-import { getVapidPublicKey } from "../lib/notifications.server";
+import {
+  broadcastRegionalAlert,
+  getVapidPublicKey,
+} from "../lib/notifications.server";
+import { getRegionalPestAlerts } from "../lib/pest-alerts.server";
 import {
   analyzePlantPhoto,
   answerPlantFollowUp,
@@ -103,6 +108,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const initialContext = {
     cropType: url.searchParams.get("crop")?.trim().slice(0, 80) || "",
     region: url.searchParams.get("region")?.trim().slice(0, 80) || "",
+    parcelId: url.searchParams.get("parcelId")?.trim().slice(0, 40) || "",
     lat: url.searchParams.get("lat")?.trim().slice(0, 30) || "",
     lon: url.searchParams.get("lon")?.trim().slice(0, 30) || "",
     location: url.searchParams.get("location")?.trim().slice(0, 100) || "",
@@ -112,6 +118,13 @@ export async function loader({ request }: Route.LoaderArgs) {
     return data(
       {
         scans: [] as SavedPlantScan[],
+        parcels: [] as Array<{
+          id: string;
+          name: string;
+          cropType: string;
+          region: string | null;
+          locationName: string | null;
+        }>,
         dbConfigured: false,
         whatsappPhone,
         vapidPublicKey,
@@ -123,18 +136,47 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   try {
     const farmer = await getCurrentFarmerAccount(request);
-    const rows = await prisma.plantDiagnosis.findMany({
-      where: farmer
-        ? { OR: [{ deviceToken }, { farmerId: farmer.id }] }
-        : { deviceToken },
-      orderBy: { createdAt: "desc" },
-      take: 20,
-    });
+    const [rows, parcelRows] = await Promise.all([
+      prisma.plantDiagnosis.findMany({
+        where: farmer
+          ? { OR: [{ deviceToken }, { farmerId: farmer.id }] }
+          : { deviceToken },
+        orderBy: { createdAt: "desc" },
+        take: 20,
+      }),
+      farmer
+        ? prisma.farmParcel.findMany({
+            where: { farmerId: farmer.id },
+            orderBy: { createdAt: "desc" },
+            select: {
+              id: true,
+              name: true,
+              cropType: true,
+              region: true,
+              locationName: true,
+            },
+          })
+        : Promise.resolve([]),
+    ]);
+
+    const matchedParcel = initialContext.parcelId
+      ? parcelRows.find((p) => p.id === initialContext.parcelId)
+      : undefined;
+    const resolvedContext = matchedParcel
+      ? {
+          ...initialContext,
+          cropType: initialContext.cropType || matchedParcel.cropType,
+          region: initialContext.region || matchedParcel.region || "",
+          location:
+            initialContext.location || matchedParcel.locationName || "",
+        }
+      : initialContext;
 
     const scans: SavedPlantScan[] = rows.map((row) => ({
       id: row.id,
       createdAt: row.createdAt.toISOString(),
       lang: normalizeLang(row.lang),
+      parcelId: row.parcelId ?? null,
       thumbnailDataUrl: row.thumbnailDataUrl ?? "",
       imageDataUrl: row.imageDataUrl ?? row.thumbnailDataUrl ?? "",
       agronomistNote: row.agronomistNote ?? null,
@@ -164,17 +206,18 @@ export async function loader({ request }: Route.LoaderArgs) {
         preventionTips: row.preventionTips,
         safetyWarning: row.safetyWarning,
         needsAgronomist: row.needsAgronomist,
-        providerUsed: row.providerUsed,
+        providerUsed: PUBLIC_AI_LABEL,
       },
     }));
 
     return data(
       {
         scans,
+        parcels: parcelRows,
         dbConfigured: true,
         whatsappPhone,
         vapidPublicKey,
-        initialContext,
+        initialContext: resolvedContext,
       },
       { headers }
     );
@@ -183,6 +226,13 @@ export async function loader({ request }: Route.LoaderArgs) {
     return data(
       {
         scans: [] as SavedPlantScan[],
+        parcels: [] as Array<{
+          id: string;
+          name: string;
+          cropType: string;
+          region: string | null;
+          locationName: string | null;
+        }>,
         dbConfigured: false,
         whatsappPhone,
         vapidPublicKey,
@@ -529,6 +579,7 @@ export async function action({ request }: Route.ActionArgs) {
   const cropType = readFormText(formData, "cropType", 80) || undefined;
   const plantPart = readFormText(formData, "plantPart", 40) || undefined;
   const region = readFormText(formData, "region", 80) || undefined;
+  const rawParcelId = readFormText(formData, "parcelId", 40);
   const farmerNote = readFormText(formData, "farmerNote", 400) || undefined;
   const rawThumb = readFormText(formData, "thumbnailDataUrl", MAX_THUMB_CHARS);
   const thumbnailDataUrl = rawThumb.startsWith("data:image/jpeg;base64,")
@@ -552,6 +603,15 @@ export async function action({ request }: Route.ActionArgs) {
     let savedScanId: string | null = null;
     if (isDatabaseConfigured()) {
       try {
+        let verifiedParcelId: string | null = null;
+        if (farmer && OBJECT_ID_REGEX.test(rawParcelId)) {
+          const owned = await prisma.farmParcel.findFirst({
+            where: { id: rawParcelId, farmerId: farmer.id },
+            select: { id: true },
+          });
+          verifiedParcelId = owned?.id ?? null;
+        }
+
         const created = await prisma.plantDiagnosis.create({
           data: {
             lang,
@@ -576,12 +636,33 @@ export async function action({ request }: Route.ActionArgs) {
             deviceToken,
             farmerId: farmer?.id ?? null,
             farmerPhone: farmer?.phone ?? null,
+            parcelId: verifiedParcelId,
             thumbnailDataUrl,
             imageDataUrl: `data:${mimeType};base64,${imageBase64}`,
             followUps: [],
           },
         });
         savedScanId = created.id;
+
+        if (
+          result.isPlant &&
+          region &&
+          (result.healthStatus === "urgent" || result.needsAgronomist)
+        ) {
+          void (async () => {
+            const alerts = await getRegionalPestAlerts(region);
+            const outbreak = alerts.find((a) => a.reportCount >= 3);
+            if (outbreak) {
+              await broadcastRegionalAlert({
+                kind: "pest_alert",
+                region: outbreak.region,
+                title: `Naturella — ${outbreak.problemName}`,
+                body: `${outbreak.reportCount} recent reports on ${outbreak.cropName} in ${outbreak.region}. Inspect your trees early.`,
+                url: "/farm",
+              });
+            }
+          })().catch(() => undefined);
+        }
       } catch (dbError) {
         console.error("Failed to save plant diagnosis to MongoDB:", dbError);
       }
@@ -688,6 +769,7 @@ export default function DiagnosticPage({ loaderData }: Route.ComponentProps) {
       <PlantDiagnosticView
         lang={lang}
         scans={loaderData.scans}
+        parcels={loaderData.parcels}
         dbConfigured={loaderData.dbConfigured}
         whatsappPhone={loaderData.whatsappPhone}
         vapidPublicKey={loaderData.vapidPublicKey}

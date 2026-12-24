@@ -19,8 +19,26 @@ import {
   ROLE_DEFAULT_PERMISSIONS,
   verifyPassword,
 } from "../lib/admin-auth.server";
+import {
+  normalizeAgronomistCategory,
+  normalizeAgronomistSeverity,
+  PUBLIC_AI_LABEL,
+} from "../lib/ai-metrics";
 import { isDatabaseConfigured, prisma } from "../lib/db.server";
-import { notifyFarmerOfAgronomistReview } from "../lib/notifications.server";
+import {
+  broadcastRegionalAlert,
+  notifyFarmerOfAgronomistReview,
+} from "../lib/notifications.server";
+import {
+  getRegionalOutbreakOverview,
+  getRegionalPestAlerts,
+  type RegionalOutbreakOverview,
+} from "../lib/pest-alerts.server";
+import {
+  getWeatherCompanionData,
+  MOROCCAN_REGIONS,
+  normalizeRegionId,
+} from "../lib/weather-irrigation.server";
 import type { Route } from "./+types/admin";
 
 const LANG_STORAGE_KEY = "naturella_lang";
@@ -37,6 +55,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       scans: [] as AdminScanItem[],
       inquiries: [] as AdminInquiryItem[],
       staffUsers: [] as StaffUserSummary[],
+      outbreakOverview: null as RegionalOutbreakOverview | null,
     };
   }
 
@@ -58,6 +77,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       scans: [] as AdminScanItem[],
       inquiries: [] as AdminInquiryItem[],
       staffUsers: [] as StaffUserSummary[],
+      outbreakOverview: null as RegionalOutbreakOverview | null,
     };
   }
 
@@ -66,35 +86,39 @@ export async function loader({ request }: Route.LoaderArgs) {
   const canManageUsers = hasPermission(currentUser, "users:manage");
 
   try {
-    const [scanRows, inquiryRows, userRows] = await Promise.all([
-      canReadScans
-        ? prisma.plantDiagnosis.findMany({
-            orderBy: { createdAt: "desc" },
-            take: 40,
-          })
-        : Promise.resolve([]),
-      canReadInquiries
-        ? prisma.contactInquiry.findMany({
-            orderBy: { createdAt: "desc" },
-            take: 40,
-          })
-        : Promise.resolve([]),
-      canManageUsers
-        ? prisma.user.findMany({
-            orderBy: { createdAt: "asc" },
-            select: {
-              id: true,
-              fullName: true,
-              email: true,
-              role: true,
-              permissions: true,
-              isActive: true,
-              lastLoginAt: true,
-              createdAt: true,
-            },
-          })
-        : Promise.resolve([]),
-    ]);
+    const [scanRows, inquiryRows, userRows, outbreakOverview] =
+      await Promise.all([
+        canReadScans
+          ? prisma.plantDiagnosis.findMany({
+              orderBy: { createdAt: "desc" },
+              take: 40,
+            })
+          : Promise.resolve([]),
+        canReadInquiries
+          ? prisma.contactInquiry.findMany({
+              orderBy: { createdAt: "desc" },
+              take: 40,
+            })
+          : Promise.resolve([]),
+        canManageUsers
+          ? prisma.user.findMany({
+              orderBy: { createdAt: "asc" },
+              select: {
+                id: true,
+                fullName: true,
+                email: true,
+                role: true,
+                permissions: true,
+                isActive: true,
+                lastLoginAt: true,
+                createdAt: true,
+              },
+            })
+          : Promise.resolve([]),
+        canReadScans
+          ? getRegionalOutbreakOverview(30)
+          : Promise.resolve(null),
+      ]);
 
     const scans: AdminScanItem[] = scanRows.map((row) => ({
       id: row.id,
@@ -110,7 +134,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       summary: row.summary,
       darijaSummary: row.darijaSummary,
       needsAgronomist: row.needsAgronomist,
-      providerUsed: row.providerUsed,
+      providerUsed: PUBLIC_AI_LABEL,
       farmerPhone: row.farmerPhone ?? null,
       thumbnailDataUrl: row.thumbnailDataUrl,
       imageDataUrl: row.imageDataUrl ?? row.thumbnailDataUrl,
@@ -126,6 +150,10 @@ export async function loader({ request }: Route.LoaderArgs) {
       })),
       reviewStatus: row.reviewStatus,
       agronomistNote: row.agronomistNote,
+      agronomistLabel: row.agronomistLabel ?? null,
+      agronomistCategory: row.agronomistCategory ?? null,
+      agronomistSeverity: row.agronomistSeverity ?? null,
+      aiAgreed: typeof row.aiAgreed === "boolean" ? row.aiAgreed : null,
       reviewedBy: row.reviewedBy,
       reviewedAt: row.reviewedAt ? row.reviewedAt.toISOString() : null,
     }));
@@ -163,6 +191,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       scans,
       inquiries,
       staffUsers,
+      outbreakOverview,
     };
   } catch (error) {
     console.error("Failed to load admin portal data:", error);
@@ -173,6 +202,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       scans: [] as AdminScanItem[],
       inquiries: [] as AdminInquiryItem[],
       staffUsers: [] as StaffUserSummary[],
+      outbreakOverview: null as RegionalOutbreakOverview | null,
     };
   }
 }
@@ -286,6 +316,18 @@ export async function action({ request }: Route.ActionArgs) {
     const agronomistNote = String(formData.get("agronomistNote") || "")
       .trim()
       .slice(0, 1200);
+    const agronomistLabel = String(formData.get("agronomistLabel") || "")
+      .trim()
+      .slice(0, 120);
+    const agronomistCategory = normalizeAgronomistCategory(
+      formData.get("agronomistCategory")
+    );
+    const agronomistSeverity = normalizeAgronomistSeverity(
+      formData.get("agronomistSeverity")
+    );
+    const rawAgreed = String(formData.get("aiAgreed") || "").trim();
+    const aiAgreed =
+      rawAgreed === "true" ? true : rawAgreed === "false" ? false : null;
 
     if (!OBJECT_ID_REGEX.test(scanId)) {
       return data({ ok: false }, { status: 400 });
@@ -305,11 +347,16 @@ export async function action({ request }: Route.ActionArgs) {
         reviewedBy: currentUser.fullName,
         reviewedByUserId: currentUser.id,
         agronomistNote: agronomistNote || null,
+        agronomistLabel: agronomistLabel || null,
+        agronomistCategory,
+        agronomistSeverity,
+        aiAgreed,
         reviewedAt: new Date(),
       },
       select: {
         id: true,
         plantName: true,
+        region: true,
         deviceToken: true,
         farmerId: true,
         farmerPhone: true,
@@ -326,10 +373,90 @@ export async function action({ request }: Route.ActionArgs) {
         deviceToken: updated.deviceToken,
         farmerId: updated.farmerId,
         farmerPhone: updated.farmerPhone,
+        region: updated.region,
       });
     }
 
     return data({ ok: true, notifyResult });
+  }
+
+  if (intent === "broadcast_alerts") {
+    if (!hasPermission(currentUser, "scans:review")) {
+      return data({ ok: false }, { status: 403 });
+    }
+
+    let pushSent = 0;
+    let waSent = 0;
+
+    const pestAlerts = await getRegionalPestAlerts();
+    for (const alert of pestAlerts) {
+      if (alert.reportCount < 2) continue;
+      const res = await broadcastRegionalAlert({
+        kind: "pest_alert",
+        region: alert.region,
+        title: `Naturella — ${alert.problemName}`,
+        body: `${alert.reportCount} recent reports on ${alert.cropName} in ${alert.region}. Inspect your orchard early.`,
+        url: "/farm",
+      });
+      pushSent += res.webPushSent;
+      waSent += res.whatsappSent;
+    }
+
+    for (const regionCoords of MOROCCAN_REGIONS) {
+      const weather = await getWeatherCompanionData(regionCoords.id, "olive");
+      if (weather.primaryAlert === "good_to_spray") continue;
+      const res = await broadcastRegionalAlert({
+        kind: "weather_alert",
+        region: regionCoords.id,
+        title: `Naturella — ${weather.primaryAlert.replace("_", " ")} (${regionCoords.id})`,
+        body: `Temp max ${weather.daily[0]?.tempMax ?? weather.current.temperature}°C, wind ${weather.daily[0]?.windMaxKmh ?? weather.current.windSpeed} km/h. Check irrigation & spraying guidance.`,
+        url: `/weather?region=${encodeURIComponent(regionCoords.id)}`,
+      });
+      pushSent += res.webPushSent;
+      waSent += res.whatsappSent;
+    }
+
+    return data({
+      ok: true,
+      broadcastResult: { pushSent, waSent },
+    });
+  }
+
+  if (intent === "broadcast_region_alert") {
+    if (!hasPermission(currentUser, "scans:review")) {
+      return data({ ok: false }, { status: 403 });
+    }
+
+    const region = normalizeRegionId(String(formData.get("region") || ""));
+    const rawKind = String(formData.get("kind") || "pest_alert");
+    const kind = rawKind === "weather_alert" ? "weather_alert" : "pest_alert";
+    const title = String(formData.get("title") || "").trim().slice(0, 120);
+    const body = String(formData.get("body") || "").trim().slice(0, 320);
+    const force = formData.get("force") === "true";
+
+    if (!title || !body) {
+      return data({ ok: false, error: "invalid_input" }, { status: 400 });
+    }
+
+    const result = await broadcastRegionalAlert({
+      kind,
+      region,
+      title,
+      body,
+      url:
+        kind === "weather_alert"
+          ? `/weather?region=${encodeURIComponent(region)}`
+          : "/farm",
+      force,
+    });
+
+    return data({
+      ok: true,
+      regionBroadcastResult: {
+        region,
+        ...result,
+      },
+    });
   }
 
   if (intent === "update_inquiry") {
@@ -497,6 +624,7 @@ export default function AdminPage({
         scans={loaderData.scans}
         inquiries={loaderData.inquiries}
         staffUsers={loaderData.staffUsers}
+        outbreakOverview={loaderData.outbreakOverview}
       />
     </div>
   );

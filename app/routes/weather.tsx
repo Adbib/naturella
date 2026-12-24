@@ -3,34 +3,92 @@ import { Navbar } from "../components/Navbar";
 import { WeatherIrrigationView } from "../components/WeatherIrrigationView";
 import { type Language, translations } from "../i18n/translations";
 import { weatherCopy } from "../i18n/weather";
+import { isDatabaseConfigured, prisma } from "../lib/db.server";
+import { getCurrentFarmerAccount } from "../lib/farmer-session.server";
 import {
   getWeatherCompanionData,
   normalizeCropId,
   normalizeRegionId,
 } from "../lib/weather-irrigation.server";
+import {
+  normalizeIrrigationType,
+  normalizeSoilType,
+  parseMoroccoLat,
+  parseMoroccoLon,
+} from "../lib/parcel-agronomy";
 import { getRegionalPestAlerts } from "../lib/pest-alerts.server";
 import type { Route } from "./+types/weather";
 
 const LANG_STORAGE_KEY = "naturella_lang";
-
-function parseMoroccoCoordinate(
-  raw: string | null,
-  min: number,
-  max: number
-): number | null {
-  if (!raw) return null;
-  const num = Number(raw);
-  if (!Number.isFinite(num) || num < min || num > max) return null;
-  return num;
-}
+const OBJECT_ID_REGEX = /^[a-f0-9]{24}$/i;
 
 export async function loader({ request }: Route.LoaderArgs) {
   const url = new URL(request.url);
-  const regionId = normalizeRegionId(url.searchParams.get("region"));
-  const cropId = normalizeCropId(url.searchParams.get("crop"));
-  const lat = parseMoroccoCoordinate(url.searchParams.get("lat"), 20.5, 36.2);
-  const lon = parseMoroccoCoordinate(url.searchParams.get("lon"), -17.5, -0.9);
-  const locationName = url.searchParams.get("location")?.trim().slice(0, 100);
+  const parcelId = url.searchParams.get("parcelId")?.trim() || "";
+
+  let parcels: Array<{
+    id: string;
+    name: string;
+    cropType: string;
+    region: string | null;
+    locationName: string | null;
+    latitude: number | null;
+    longitude: number | null;
+    soilType: string | null;
+    irrigationType: string | null;
+  }> = [];
+
+  if (isDatabaseConfigured()) {
+    const farmer = await getCurrentFarmerAccount(request);
+    if (farmer) {
+      parcels = await prisma.farmParcel.findMany({
+        where: { farmerId: farmer.id },
+        orderBy: { createdAt: "desc" },
+        select: {
+          id: true,
+          name: true,
+          cropType: true,
+          region: true,
+          locationName: true,
+          latitude: true,
+          longitude: true,
+          soilType: true,
+          irrigationType: true,
+        },
+      });
+    }
+  }
+
+  const matchedParcel = OBJECT_ID_REGEX.test(parcelId)
+    ? parcels.find((p) => p.id === parcelId)
+    : undefined;
+
+  const regionId = normalizeRegionId(
+    url.searchParams.get("region") || matchedParcel?.region
+  );
+  const cropId = normalizeCropId(
+    url.searchParams.get("crop") || matchedParcel?.cropType
+  );
+  const soilType = normalizeSoilType(
+    url.searchParams.get("soil") || matchedParcel?.soilType
+  );
+  const irrigationType = normalizeIrrigationType(
+    url.searchParams.get("irrigation") || matchedParcel?.irrigationType
+  );
+  const lat =
+    parseMoroccoLat(url.searchParams.get("lat")) ??
+    matchedParcel?.latitude ??
+    null;
+  const lon =
+    parseMoroccoLon(url.searchParams.get("lon")) ??
+    matchedParcel?.longitude ??
+    null;
+  const locationName = (
+    url.searchParams.get("location")?.trim() ||
+    matchedParcel?.locationName ||
+    matchedParcel?.name ||
+    ""
+  ).slice(0, 100);
 
   const [weather, pestAlerts] = await Promise.all([
     getWeatherCompanionData(
@@ -38,12 +96,18 @@ export async function loader({ request }: Route.LoaderArgs) {
       cropId,
       lat !== null && lon !== null
         ? { latitude: lat, longitude: lon, name: locationName || undefined }
-        : undefined
+        : undefined,
+      { soilType, irrigationType }
     ),
     getRegionalPestAlerts(locationName || regionId),
   ]);
 
-  return { weather, pestAlerts };
+  return {
+    weather,
+    pestAlerts,
+    parcels,
+    activeParcelId: matchedParcel?.id ?? null,
+  };
 }
 
 export function meta({}: Route.MetaArgs) {
@@ -102,6 +166,8 @@ export default function WeatherPage({ loaderData }: Route.ComponentProps) {
         lang={lang}
         weather={loaderData.weather}
         pestAlerts={loaderData.pestAlerts}
+        parcels={loaderData.parcels}
+        activeParcelId={loaderData.activeParcelId}
       />
     </div>
   );

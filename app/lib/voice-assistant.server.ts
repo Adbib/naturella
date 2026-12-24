@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { PUBLIC_AI_LABEL } from "./ai-metrics";
 import { PlantDiagnosisError, type SupportedLang } from "./plant-diagnosis.server";
 
 export interface VoiceTurn {
@@ -151,7 +152,7 @@ async function callGeminiVoice(params: {
   return {
     transcript: (parsed.transcript || "").trim(),
     answer: (parsed.answer || rawText).trim(),
-    providerUsed: `Gemini (${params.model})`,
+    providerUsed: PUBLIC_AI_LABEL,
   };
 }
 
